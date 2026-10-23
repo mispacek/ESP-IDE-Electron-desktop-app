@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP IDE Simulator Lite</title>
-  <link rel="stylesheet" href="simulator.css">
+  <script>
+    const simulatorVersion = new URLSearchParams(location.search).get('v');
+    const stylesheetUrl = new URL('./simulator.css', location.href);
+    if (simulatorVersion) stylesheetUrl.searchParams.set('v', simulatorVersion);
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = stylesheetUrl.href;
+    document.head.append(stylesheet);
+  </script>
 </head>
 <body>
   <main id="simulator-root" aria-label="ESP IDE Simulator Lite"></main>

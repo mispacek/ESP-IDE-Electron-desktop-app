@@ -114,7 +114,9 @@ npm run dist:mac       # macOS universal DMG and ZIP
 ```
 
 All artifacts are written to `dist/` and use the form
-`ESP_IDE_<version>_<platform>_<arch>.<extension>`.
+`ESP_IDE_<release-date>-v<version>_<platform>_<arch>.<extension>`.
+The current release is `2026-10-22-v2.1.34`; npm and native package metadata
+use the semantic version `2.1.34`.
 
 GitHub Actions keeps the existing release flow: one checkout, `npm ci`, then
 the matching `dist:*` script on each runner. The workflow does not download a

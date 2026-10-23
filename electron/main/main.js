@@ -13,6 +13,7 @@ const {
 const { normalizeLanguage: normalizePickerLanguage } = require('../ui/pickers/picker-i18n');
 const { createRuntimePaths } = require('./runtime-paths');
 const { installNavigationPolicy, installTrustedEmbedPolicy } = require('./external-content');
+const { installCatalogTransport } = require('./catalog-transport');
 
 let mainWin;   // hlavní okno
 let splash;    // splash screen
@@ -111,6 +112,7 @@ function createWindow () {
   mainWin.setMenu(null);
 
   installNavigationPolicy(mainWin.webContents, APP_ORIGIN, (url) => shell.openExternal(url));
+  installCatalogTransport(mainWin.webContents, APP_ORIGIN);
 
   // ▼ WebSerial API – zapnout v Chromium engine
   app.commandLine.appendSwitch('enable-experimental-web-platform-features');

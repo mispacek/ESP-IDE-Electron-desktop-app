@@ -30,8 +30,8 @@ function versionedUrl(value, cacheVersion) {
   return url.href;
 }
 
-async function fetchBytes(url) {
-  const response = await fetch(url, { cache: 'force-cache' });
+async function fetchBytes(url, cacheMode) {
+  const response = await fetch(url, { cache: cacheMode });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -40,14 +40,15 @@ export async function loadFilesList(mp, {
   baseUrl,
   filesListUrl = new URL('files.lst', baseUrl).href,
   cacheVersion = '',
+  cacheMode = 'force-cache',
   onFile = () => {},
 } = {}) {
-  const listResponse = await fetch(versionedUrl(filesListUrl, cacheVersion), { cache: 'force-cache' });
+  const listResponse = await fetch(versionedUrl(filesListUrl, cacheVersion), { cache: cacheMode });
   if (!listResponse.ok) throw new Error(`Nelze načíst files.lst: ${listResponse.status}`);
   const entries = parseFilesList(await listResponse.text());
   let bytes = 0;
   for (const entry of entries) {
-    const data = await fetchBytes(versionedUrl(new URL(entry.source, baseUrl).href, cacheVersion));
+    const data = await fetchBytes(versionedUrl(new URL(entry.source, baseUrl).href, cacheVersion), cacheMode);
     const target = targetPath(entry);
     const parent = target.slice(0, target.lastIndexOf('/')) || '/';
     mp.FS.mkdirTree(parent);

@@ -14,6 +14,7 @@ const wrapperFiles = [
   'electron/main/protocol-handler.js',
   'electron/main/http-proxy.js',
   'electron/main/external-content.js',
+  'electron/main/catalog-transport.js',
   'electron/main/runtime-paths.js',
   'electron/migration/index.html',
   'electron/preload/main-preload.js',

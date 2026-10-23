@@ -1,11 +1,12 @@
 {
   "name": "esp_ide",
   "productName": "ESP IDE",
-  "version": "2.1.0",
+  "version": "2.1.34",
   "main": "electron/main/main.js",
   "scripts": {
       "start": "npm run verify:runtime && electron .",
-      "test:electron": "node --test tests/electron-runtime.test.cjs",
+      "test:electron": "node --test tests/electron-runtime.test.cjs tests/catalog-transport.test.cjs",
+      "test:addons": "electron tests/electron-addons-smoke.cjs",
       "test:packaged": "node tests/electron-packaged-smoke.cjs",
       "verify:runtime": "node scripts/verify-runtime.mjs",
       "verify:package": "node scripts/verify-package.mjs",
@@ -80,7 +81,7 @@
         ]
       }
     ],
-    "artifactName": "ESP_IDE_${version}_${os}_${arch}.${ext}",
+    "artifactName": "ESP_IDE_2026-10-22-v${version}_${os}_${arch}.${ext}",
     "win": {
       "target": "nsis",
       "icon": "packaging/windows/icon.ico"

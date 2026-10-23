@@ -1,3 +1,94 @@
+[22.10.2026] 2.1.34
+- Opravena instalace doplňků ze staršího online katalogu v Electronu předáním skutečného záznamu přes postMessage bez odhadování názvu souboru.
+- Přímé připojení přes USB v Electronu po nevybrání portu nabízí instalátor MicroPythonu.
+- Sjednoceno označení vydání na 2026-10-22-v2.1.34 a verze instalačních balíčků na 2.1.34.
+
+[20.10.2026] 2.1.33_beta
+- Opraveno generování digitálních vstupů při použití proměnné nebo výrazu jako čísla GPIO. Nastavení pull-up/pull-down se provádí přímo na místě bloku, například uvnitř cyklu; čtení používá uložený objekt podle skutečného čísla pinu a zachovává nastavení vstupu. Pro pevná čísla GPIO zůstává původní generování zachováno.
+- Doplněna podpora proměnných a výrazů jako čísla pinu v ADC blocích pro ESP32, ESP32-C3, ESP32-S3, měření napětí a RP2040. Objekty ADC se vytvářejí až při použití a opakovaně využívají; dynamické čtení uplatňuje útlum a rozlišení požadované daným blokem. Zachovány původní přepočty hodnot a generování pro pevná čísla pinů.
+
+[20.10.2026] 2.1.32_beta
+- Přidána španělština (Español): celé jazykové balíčky UI a Blockly včetně vlastních ESP bloků, návrháře displeje a editoru fontů, samostatný editor obrázků, výběr jazyka a offline cache. Překlad porovnává hlavně český význam s anglickým kontextem; zachovává klíče, parametry a technické identifikátory.
+- Opraveny nalezené anglické překlady: barevná složka RGB místo složky souborů, osa Z místo FROM, periodický a jednorázový časovač, RTC, budič motoru a popis rychlosti gyroskopu. Sjednocen anglický popisek délky Bluetooth názvu a informace o ovládání simulátoru s češtinou.
+
+[20.10.2026] 2.1.30_beta
+- Po volbě USB v dialogu připojení při Spustit a následném zrušení výběru portu se nabídne otevření instalátoru MicroPythonu nebo zrušení připojování. Nabídka netvrdí, že firmware chybí; prohlížeč nerozlišuje prázdný seznam portů od běžného zrušení. Zachován kompaktní vzhled, informační ikona SweetAlertu, motivy a překlady CZ/EN/DE. Přímé připojení USB, Bluetooth a úspěšné připojení se nemění.
+
+[19.10.2026] 2.1.29_beta
+- Zpřesněna analytika spuštění a připojení: původní kontext projektu a transportu zůstává zachován i po odpojení, pokus má nejvýše jeden výsledek a chyby rozlišují fázi přípravy, zálohy, prostředků, uploadu a startu. Zrušený výběr zařízení se měří odděleně od chyby; neúspěšný USB zápis příkazu Run se již nevykáže jako úspěch.
+- Doplněno první úspěšné odeslání programu v načtené stránce, volby diagnostického dialogu a označení zdroje/verze měření. Připraven aktualizovaný denní GA4 report s oddělením nových dat, auditem historické aktivace, typy startu a ochranou před přepsáním dat při chybě dotazu. Nasazení reportu a kontrola pravidel v GA4 jsou samostatný krok.
+
+[19.10.2026] 2.1.28_beta
+- Měření editor_ready rozlišuje první načtení, opakovaný start stejné verze a aktualizaci. Doplněn celkový čas včetně automatického obnovení po aktualizaci, doba synchronizace Service Workeru a její výsledek. Původní ready_time_ms zůstává zachován; měření nepřidává síťové požadavky ani nemění cache nebo načítání. Výsledek je dostupný také lokálně v konzoli.
+
+[19.10.2026] 2.1.27_beta
+- Dialog Připojte zařízení nově zobrazuje nad nadpisem standardní animovanou informační ikonu SweetAlertu. Zachována kompaktní tlačítka USB / Bluetooth a Zrušit.
+
+[19.10.2026] 2.1.26_beta
+- Upraveny texty diagnostického dialogu: chyba komunikace s MicroPythonem, samostatné doporučení RESETu, vysvětlení požadovaného firmware a tlačítko Instalovat MicroPython. Doplněny překlady CZ/EN/DE.
+
+[19.10.2026] 2.1.25_beta
+- Diagnostika REPL nabízí nejprve výběr jiného zařízení, poté instalaci firmware a zavření. Před novým výběrem se uvolní původní USB/Bluetooth spojení a použije běžná cesta připojení. Stejný dialog se použije i při stávajícím selhání vstupu do Bluetooth raw REPL, bez změny příkazů či časování BLE.
+
+[19.10.2026] 2.1.24_beta
+- Hláška připojení USB se vypisuje na samostatném řádku před verzí MicroPythonu. Výzva >>> zůstává posledním řádkem konzole bez vloženého stavového textu; komunikační sekvence a ověření REPL jsou zachovány.
+
+[19.10.2026] 2.1.23_beta
+- USB připojení po stávající sekvenci Ctrl+C / Ctrl+B ověřuje čerstvou výzvu >>> bez dalších příkazů. Buffery se čistí před výběrem portu; čekání na REPL má nastavitelný limit connectReplTimeoutMs (výchozí 3000 ms). Při nepotvrzeném REPL se port uvolní a zobrazí doporučení RESETu / instalace firmware s animovanou výstrahou SweetAlertu.
+
+[19.10.2026] 2.1.22_beta
+- Při nepotvrzeném vstupu do USB raw REPL se přenos ihned zastaví a nabídne doporučení fyzického resetu nebo otevření stávajícího instalátoru. Stará odpověď REPL se nepoužije; běžná úspěšná komunikace nepřidává příkazy ani čekání. Pozdější timeout zůstává chybou přenosu, nikoli důkazem chybějícího MicroPythonu.
+
+[19.10.2026] 2.1.21_beta
+- Tlačítka USB a Bluetooth společně vyplňují stejnou šířku jako tlačítko Zrušit; kompaktní výška a schválený hover zůstávají zachované.
+
+[19.10.2026] 2.1.20_beta
+- Tlačítka USB a Bluetooth v dialogu připojení jsou menší (výška 38 px, ikony 24 px) a přebírají pozadí i výraznější hover/focus ze správce doplňků.
+
+[19.10.2026] 2.1.19_beta
+- Dialog připojení je kompaktní a vzhledově sladěný s uvítací nabídkou: neutrální barvy, krátký popis a rovnocenná tlačítka USB / Bluetooth s původními ikonami. Velká informační ikona byla odstraněna; upraveny překlady CZ/EN/DE.
+
+[19.10.2026] 2.1.18_beta
+- USB tlačítko používá ikonu item_usb_disconnected.png.
+- Tlačítka připojení v dialogu Spustit nyní používají existující ikony USB a Bluetooth z nového menu. Lokalizované popisky a podpora motivů zůstávají zachované.
+
+[19.10.2026] 2.1.16_beta
+- Při spuštění bez připojeného zařízení se zobrazí přehledný dialog s přímým připojením přes USB nebo Bluetooth podle možností procesoru a prohlížeče. Dialog používá standardní animovanou informační ikonu SweetAlert, respektuje světlý i tmavý motiv a překlady CZ/EN/DE; po připojení uživatel program spustí znovu.
+- Běžná výzva k připojení a volba uživatele se měří odděleně (run_connect_prompt / run_connect_choice), bez započítání do run_attempt a run_error. Diagnostika nepřipraveného simulátoru zůstává zachována.
+
+[02.10.2026] 2.1.15_beta
+- Přegenerován media.pak s aktuální ikonou uvítací nabídky. Manifest balíčku a verze offline cache byly aktualizovány, aby se nová ikona načetla i v PWA.
+
+[26.09.2026] 2.1.12_beta
+- Při úplně prvním spuštění se zobrazí lokalizovaná uvítací nabídka s volbou blikající LED, kompletního projektu PONG nebo prázdného projektu. Oba příklady používají vestavěný simulátor a nevyžadují připojenou vývojovou desku.
+- Uvítací nabídku lze později znovu otevřít z konce menu Projekt. Má vlastní ikonu, skutečné náhledy, ploché pozadí bez dekorativního pruhu, nenápadnější zavírací tlačítko a podporuje světlý i tmavý motiv.
+- Volba prázdného projektu zachovává dva výchozí programové bloky stejně jako nově načtená stránka.
+- Náhledy a nová ikona jsou zahrnuté v media.pak, manifestu asset-packs.json i generovaném fallback seznamu Service Workeru; při selhání balíčku se použijí původní PNG soubory.
+- Přidána jediná telemetrická událost welcome_choice pro první volbu uživatele; ruční pozdější otevření nabídky ji znovu neodesílá.
+- Příklad PONG byl aktualizován a česká varianta byla kompletně přeložena včetně názvů proměnných, popisků a komentářů v blocích.
+
+[22.09.2026] 2.1.8_beta
+- Nové menu během načítací obrazovky čeká na dokončení přípravy assetů Service Workerem. Při chybě balíčku se dál bezpečně použijí původní soubory; URL projektu, simulátor ani Electron se nemění.
+
+[22.09.2026] 2.1.7_beta
+- 175 malých PNG, GIF, SVG a MFNT assetů se při sestavení sdružuje do balíčků media.pak a display_designer.pak; aplikace nadále používá jejich původní URL.
+- Service Worker ověřuje SHA-256, manifesty, offsety, délky a MIME typy a ukládá rozbalené soubory do verzované offline cache se strategií cache-first.
+- Pokud chybí nebo je poškozený index či některý balíček, automaticky se použijí původní soubory. Neúplná nová cache se neaktivuje a předchozí funkční verze zůstane zachována.
+- Přidán deterministický build skript, kontrolní režim a regresní testy binární shody, MIME typů a všech fallback scénářů.
+
+[21.09.2026] 2.1.6_beta
+- Rozšířena produktová telemetrie Google Analytics o stavové milníky připravení editoru, první úpravy, otevření projektu nebo příkladu, spuštění programu, připojení zařízení a uložení projektu.
+- Nový milník aktivace rozpozná uživatele, který projekt skutečně upravil a následně úspěšně spustil v simulátoru nebo na zařízení.
+- Události spuštění rozlišují simulátor a fyzické zařízení, použitý transport a normalizovanou kategorii chyby; rychlost načtení editoru se měří také v pásmech do 3 s, 3–8 s a nad 8 s.
+- Telemetrie neodesílá zdrojový kód, názvy soukromých souborů, obsah chyb ani identifikátory zařízení. Odesílání je asynchronní, v Electronu je vypnuté a respektuje uložené odmítnutí analytiky.
+- Veřejné ukázkové projekty lze v přehledech porovnávat podle jejich katalogového ID; automatické načtení projektu se nepočítá jako ruční editace.
+
+[05.09.2026] 2.1.1_beta
+- Při prvním spuštění bez uloženého nastavení se ESP IDE otevře anglicky; parametr ?lang=cs nadále vynutí češtinu.
+- Načítací obrazovka a dialog načítání sdíleného projektu mají český, anglický a německý fallback přímo v HTML, takže při pomalém načítání nezobrazí klíč překladu.
+- Simulator Lite přebírá stejnou APP_VERSION až do Workeru a virtuálního filesystému; nová verze obnoví distribuční soubory, zachová vlastní soubory a konfliktní úpravy zazálohuje.
+- Izolace ESP IDE používá COEP require-corp kompatibilní s WebKitem, aby v Bluefy mohly živé vstupy používat SharedArrayBuffer.
+
 [01.09.2026] 2.1.0_beta
 - Do nabídky Příklady byla přidána kategorie Hry s projekty Dodge 3 Lanes, Flappy Bird, Pong, Arkanoid a Space Invaders.
 - Všech pět her je dostupných v české i kompletní anglické verzi se zachovanou logikou, zapojením, bitmapami a komentáři.

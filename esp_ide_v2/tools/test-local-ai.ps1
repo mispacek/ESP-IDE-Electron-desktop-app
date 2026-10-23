@@ -10,17 +10,21 @@ $root = Split-Path -Parent $PSScriptRoot
 
 Push-Location $root
 try {
-  Write-Host '[1/5] JavaScript syntax and Blockly project tests'
+  Write-Host '[1/5] JavaScript syntax, Blockly project and USB/BLE REPL tests'
   & node --check 'js/espide_ai_api.js'
   if ($LASTEXITCODE -ne 0) { throw 'espide_ai_api.js syntax check failed.' }
   & node --check 'js/espide_ai_mcp_bridge.js'
   if ($LASTEXITCODE -ne 0) { throw 'espide_ai_mcp_bridge.js syntax check failed.' }
+  & node --check 'js/repl_web_usb_serial.js'
+  if ($LASTEXITCODE -ne 0) { throw 'USB REPL syntax check failed.' }
+  & node --check 'js/repl_web_bluetooth_serial.js'
+  if ($LASTEXITCODE -ne 0) { throw 'BLE REPL syntax check failed.' }
   & node --check 'js/blockly_project_dependencies.js'
   if ($LASTEXITCODE -ne 0) { throw 'blockly_project_dependencies.js syntax check failed.' }
   & node --check 'tools/espide-mcp/src/server.mjs'
   if ($LASTEXITCODE -ne 0) { throw 'ESP IDE MCP server syntax check failed.' }
-  & node --test 'js/blockly_project_dependencies.test.cjs' 'js/blockly_startup.test.cjs' 'js/service_worker_startup.test.cjs'
-  if ($LASTEXITCODE -ne 0) { throw 'Blockly project tests failed.' }
+  & node --test 'js/asset_packs.test.cjs' 'js/blockly_project_dependencies.test.cjs' 'js/blockly_startup.test.cjs' 'js/spanish_locale.test.cjs' 'js/service_worker_startup.test.cjs' 'js/startup_metrics.test.cjs' 'js/repl_web_usb_serial.test.cjs' 'js/telemetry.test.cjs' 'tools/analytics/daily_report.test.cjs'
+  if ($LASTEXITCODE -ne 0) { throw 'Local JavaScript tests failed.' }
 
   Write-Host '[2/5] MCP and ESPIDE_AI tests'
   if (-not (Test-Path 'tools/espide-mcp/node_modules')) {

@@ -18,7 +18,8 @@
     "languageLabel": "Sprache",
     "languageOptionEn": "Englisch",
     "languageOptionCs": "Tschechisch",
-    "languageOptionDe": "Deutsch"
+    "languageOptionDe": "Deutsch",
+    "languageOptionEs": "Spanisch"
   },
   "blocks": {
     "wholeCategory": "Gesamte Kategorie {name}"
@@ -29,6 +30,19 @@
     "webreplConnectTitle": "Gerät per WebREPL verbinden oder trennen"
   },
   "dialogs": {
+    "usbReplUnconfirmedTitle": "Fehler bei der Kommunikation mit MicroPython",
+    "usbReplUnconfirmedBody": "Drücke RESET auf der Platine und versuche es erneut.\nESP IDE benötigt MicroPython-Firmware auf dem Prozessor.",
+    "usbReplInstallFirmware": "MicroPython installieren",
+    "replChooseAnotherDevice": "Anderes Gerät zum Verbinden wählen",
+    "runConnectTitle": "Gerät verbinden",
+    "runConnectBodyBoth": "Wähle die Schnittstelle zum Prozessor.",
+    "runConnectBodyUsb": "Verbinde den Prozessor über USB.",
+    "runConnectBodyBle": "Verbinde den Prozessor über Bluetooth.",
+    "runConnectBodyOther": "Verbinde dein Gerät über das Verbindungsmenü.",
+    "runConnectUsb": "USB",
+    "runConnectBle": "Bluetooth",
+    "usbNoPortTitle": "Gerät nicht gefunden?",
+    "usbNoPortBody": "Falls auf Ihrem Gerät noch kein MicroPython installiert ist, können Sie es jetzt installieren.",
     "saveTitle": "Datei auf PC speichern",
     "saveButton": "Speichern",
     "saveToEspTitle": "Projekt auf ESP speichern",
@@ -133,6 +147,56 @@
     "notConnectedBody": "Verbinde das Gerät per USB, Bluetooth oder WebREPL.",
     "invalidExtensionTitle": "Ungültiges Add-on",
     "invalidExtensionBody": "Die Datei muss das <!toolbox!>-Tag enthalten."
+  },
+  "importDiagnostics": {
+    "projectTitle": "Projekt konnte nicht geladen werden",
+    "addonTitle": "Add-on konnte nicht geladen werden",
+    "fileTitle": "Datei konnte nicht geöffnet werden",
+    "fileLabel": "Datei: {name}",
+    "addonsLabel": "Aktivierte Add-ons: {names}",
+    "problemLabel": "Was ist falsch:",
+    "fixLabel": "So behebst du es:",
+    "locationLine": "Fehlerstelle: Zeile {line}",
+    "locationLineColumn": "Fehlerstelle: Zeile {line}, Spalte {column}",
+    "technicalDetail": "Technisches Detail: {detail}",
+    "projectEmptyProblem": "Die Datei ist leer und enthält deshalb keine Blöcke.",
+    "projectEmptyFix": "Öffne ein gültiges Projekt, das von ESP IDE als BLK- oder XML-Datei gespeichert wurde.",
+    "projectIsAddonProblem": "Diese Datei sieht wie ein NEWBLK-Add-on und nicht wie ein Blockly-Projekt aus.",
+    "projectIsAddonFix": "Lade sie über die Add-on-Verwaltung oder ziehe sie als .newblk-Datei in ESP IDE.",
+    "projectRootProblem": "Die Datei enthält nicht das zentrale <xml>-Tag eines Blockly-Projekts.",
+    "projectRootFix": "Prüfe, ob die Datei wirklich ein ESP-IDE-Projekt enthält und nicht nur in .blk oder .xml umbenannt wurde.",
+    "projectPayloadProblem": "Die im Projekt gespeicherten Add-on-Daten sind unvollständig oder beschädigt.",
+    "projectPayloadFix": "Öffne das ursprüngliche Projekt und speichere es erneut. Wenn du die Datei manuell bearbeitet hast, repariere das Markierungspaar ESPIDE_EXTENSIONS_BEGIN und ESPIDE_EXTENSIONS_END.",
+    "projectAddonProblem": "Ein vom Projekt benötigtes Add-on ist fehlerhaft, daher können seine Blöcke nicht erstellt werden.",
+    "projectAddonFix": "Besorge eine korrigierte .newblk-Version, installiere sie in der Add-on-Verwaltung und lade das Projekt danach erneut.",
+    "projectUnknownBlockProblem": "Das Projekt enthält den unbekannten Blocktyp „{type}“. Wahrscheinlich fehlt das zugehörige Add-on.",
+    "projectUnknownBlockFix": "Installiere die benötigte .newblk-Datei in der Add-on-Verwaltung und lade das Projekt danach erneut.",
+    "projectXmlProblem": "Das Projekt-XML ist beschädigt oder unvollständig.",
+    "projectXmlFix": "Am einfachsten exportierst du das Projekt erneut aus ESP IDE. Prüfe bei einer manuellen Reparatur offene Tags sowie die Zeichen <, > und &.",
+    "projectGenericProblem": "ESP IDE hat die Datei gelesen, konnte daraus aber keine Blöcke erstellen.",
+    "projectGenericFix": "Speichere das Projekt erneut in ESP IDE. Wenn es eigene Blöcke verwendet, installiere zuerst deren Add-on.",
+    "addonExtensionProblem": "Die Add-on-Verwaltung akzeptiert nur Dateien mit der Endung .newblk.",
+    "addonExtensionFix": "Wähle die richtige Add-on-Datei. Das bloße Umbenennen einer anderen Datei repariert ihren Inhalt nicht.",
+    "addonEmptyProblem": "Die Add-on-Datei ist leer.",
+    "addonEmptyFix": "Füge Blockdefinitionen und eine Toolbox ein oder lade das Add-on erneut herunter.",
+    "addonDelimiterMissingProblem": "Der Trenner <!toolbox!> zwischen JavaScript und Toolbox fehlt.",
+    "addonDelimiterMissingFix": "Füge genau eine Zeile <!toolbox!> zwischen JavaScript und Toolbox-XML ein.",
+    "addonDelimiterMultipleProblem": "Das Add-on enthält den Trenner <!toolbox!> mehr als einmal.",
+    "addonDelimiterMultipleFix": "Behalte genau einen Trenner <!toolbox!>. Davor gehört JavaScript, dahinter das Toolbox-XML.",
+    "addonMetadataProblem": "Die Metadaten im Kopf des Add-ons sind kein gültiges JSON.",
+    "addonMetadataFix": "Prüfe Anführungszeichen, Kommas und Klammern im Metadatenkommentar am Anfang.",
+    "addonScriptProblem": "Der JavaScript-Abschnitt des Add-ons enthält einen Syntaxfehler.",
+    "addonScriptFix": "Behebe den gemeldeten Fehler vor <!toolbox!>; häufig fehlt eine Klammer, ein Komma oder ein Anführungszeichen.",
+    "addonRuntimeProblem": "Das JavaScript des Add-ons wurde beim Ausführen angehalten.",
+    "addonRuntimeFix": "Prüfe Blocknamen, Blockly-Definitionen und Generatoren vor <!toolbox!>. Du kannst das fehlerhafte Add-on in der Verwaltung deaktivieren oder löschen.",
+    "addonToolboxProblem": "Das Toolbox-XML des Add-ons ist ungültig oder verweist auf einen fehlerhaften Block.",
+    "addonToolboxFix": "Prüfe den Abschnitt nach <!toolbox!>: schließende XML-Tags und die type-Werte der Blöcke.",
+    "addonGenericProblem": "Die Struktur des Add-ons konnte nicht verarbeitet werden.",
+    "addonGenericFix": "Prüfe das NEWBLK-Format: JavaScript, einen <!toolbox!>-Trenner und Toolbox-XML.",
+    "fileUnsupportedProblem": "ESP IDE kann diesen Dateityp nicht per Drag-and-drop öffnen.",
+    "fileUnsupportedFix": "Verwende BLK oder XML für ein Blockprojekt, NEWBLK für ein Add-on und eine übliche Textdatei für den Texteditor.",
+    "fileReadProblem": "Der Dateiinhalt konnte nicht gelesen werden.",
+    "fileReadFix": "Prüfe, ob die Datei beschädigt oder gesperrt ist, und versuche erneut, sie zu öffnen."
   },
   "fileManager": {
     "title": "Dateimanager",
@@ -289,6 +353,7 @@
     "extensions": "Add-on-Manager",
     "blocksDisplay": "Block-Sichtbarkeit",
     "screenshot": "Arbeitsbereich-Screenshot",
+    "welcome": "Willkommensfenster",
     "processor": "Prozessor",
     "connectUSB": "USB-Verbindung",
     "disconnectUSB": "USB trennen",
@@ -355,6 +420,7 @@
       "noPortSelected": "Verbindungsfehler: Kein Port ausgewählt.",
       "openFailed": "Verbindungsfehler: Der ausgewählte serielle Port kann nicht geöffnet werden.",
       "connectError": "Verbindungsfehler: {error}",
+      "replNotConfirmed": "Die MicroPython-REPL konnte nicht bestätigt werden.",
       "disconnected": "Gerät getrennt.",
       "disconnectError": "Trennungsfehler: {error}",
       "notConnected": "Gerät ist nicht verbunden.",
@@ -435,6 +501,24 @@
     "comingSoon": "Beispiele folgen in Kürze",
     "loading": "Beispiel wird geladen…",
     "loadError": "Das Beispiel konnte nicht geladen werden. Das aktuelle Projekt blieb unverändert."
+  },
+  "welcome": {
+    "title": "Willkommen bei ESP IDE",
+    "intro": "Wähle aus, wie du beginnen möchtest.",
+    "simulatorNote": "Du benötigst weder einen Prozessor noch ein Entwicklungsboard. Beide Beispiele verwenden den eingebauten Simulator.",
+    "close": "Willkommensfenster schließen",
+    "basic": {
+      "title": "Erste Schritte: Blinkende LED",
+      "description": "Ein einfaches Projekt, um ESP IDE kennenzulernen. Sieh dir an, wie Blöcke, Digitalausgabe und Zeitsteuerung zusammenarbeiten."
+    },
+    "advanced": {
+      "title": "Ein vollständiges Projekt erkunden",
+      "description": "Öffne ein fertiges interaktives Projekt und sieh dir an, wie ESP IDE Blöcke, Variablen, Logik und Grafik verbindet."
+    },
+    "empty": {
+      "title": "Von Grund auf beginnen",
+      "description": "Öffne einen leeren Editor, ohne ein Beispiel zu laden. Ideal, wenn du bereits weißt, was du entwickeln möchtest."
+    }
   },
   "share": {
     "savingTitle": "Projekt wird geteilt",

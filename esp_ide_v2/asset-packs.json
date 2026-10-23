@@ -1,0 +1,1091 @@
+{
+  "version": "v1",
+  "packs": [
+    {
+      "path": "media.pak",
+      "sha256": "71b294f1dbd09cc515290c5157213a4f2d1be8670edbdf2829f72acd4a9a0785",
+      "files": [
+        {
+          "path": "media/1x1.gif",
+          "offset": 0,
+          "length": 43,
+          "type": "image/gif"
+        },
+        {
+          "path": "media/ble_img0.gif",
+          "offset": 43,
+          "length": 5933,
+          "type": "image/gif"
+        },
+        {
+          "path": "media/ble_img0.png",
+          "offset": 5976,
+          "length": 7897,
+          "type": "image/png"
+        },
+        {
+          "path": "media/ble_img1.png",
+          "offset": 13873,
+          "length": 7926,
+          "type": "image/png"
+        },
+        {
+          "path": "media/ble_img2.png",
+          "offset": 21799,
+          "length": 11749,
+          "type": "image/png"
+        },
+        {
+          "path": "media/ble_img3.png",
+          "offset": 33548,
+          "length": 10309,
+          "type": "image/png"
+        },
+        {
+          "path": "media/ble_img4.png",
+          "offset": 43857,
+          "length": 10510,
+          "type": "image/png"
+        },
+        {
+          "path": "media/ble_img5.png",
+          "offset": 54367,
+          "length": 10434,
+          "type": "image/png"
+        },
+        {
+          "path": "media/blockly_switch.png",
+          "offset": 64801,
+          "length": 2450,
+          "type": "image/png"
+        },
+        {
+          "path": "media/blockly_switch2.png",
+          "offset": 67251,
+          "length": 9571,
+          "type": "image/png"
+        },
+        {
+          "path": "media/blockly_switch2_en.png",
+          "offset": 76822,
+          "length": 6926,
+          "type": "image/png"
+        },
+        {
+          "path": "media/code_switch2.png",
+          "offset": 83748,
+          "length": 1207,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_ble_img0.gif",
+          "offset": 84955,
+          "length": 4702,
+          "type": "image/gif"
+        },
+        {
+          "path": "media/dark_ble_img0.png",
+          "offset": 89657,
+          "length": 8680,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_ble_img1.png",
+          "offset": 98337,
+          "length": 8417,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_ble_img2.png",
+          "offset": 106754,
+          "length": 12346,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_ble_img3.png",
+          "offset": 119100,
+          "length": 10688,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_ble_img4.png",
+          "offset": 129788,
+          "length": 10933,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_ble_img5.png",
+          "offset": 140721,
+          "length": 10687,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_blockly_switch.png",
+          "offset": 151408,
+          "length": 2450,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_blockly_switch2.png",
+          "offset": 153858,
+          "length": 9571,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_blockly_switch2_en.png",
+          "offset": 163429,
+          "length": 6926,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_code_switch2.png",
+          "offset": 170355,
+          "length": 1269,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_gamepad.png",
+          "offset": 171624,
+          "length": 3409,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_topbar_blk.png",
+          "offset": 175033,
+          "length": 68247,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_usb_img0.gif",
+          "offset": 243280,
+          "length": 53340,
+          "type": "image/gif"
+        },
+        {
+          "path": "media/dark_usb_img0.png",
+          "offset": 296620,
+          "length": 8545,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_usb_img1.png",
+          "offset": 305165,
+          "length": 7396,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_usb_img2.png",
+          "offset": 312561,
+          "length": 10380,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_usb_img3.png",
+          "offset": 322941,
+          "length": 11470,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_usb_img4.png",
+          "offset": 334411,
+          "length": 11581,
+          "type": "image/png"
+        },
+        {
+          "path": "media/dark_usb_img5.png",
+          "offset": 345992,
+          "length": 10412,
+          "type": "image/png"
+        },
+        {
+          "path": "media/display_designer_brush.svg",
+          "offset": 356404,
+          "length": 1052,
+          "type": "image/svg+xml"
+        },
+        {
+          "path": "media/display_designer_eraser.svg",
+          "offset": 357456,
+          "length": 298,
+          "type": "image/svg+xml"
+        },
+        {
+          "path": "media/display_designer_trash.svg",
+          "offset": 357754,
+          "length": 1444,
+          "type": "image/svg+xml"
+        },
+        {
+          "path": "media/gamepad.png",
+          "offset": 359198,
+          "length": 3409,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icon-192.png",
+          "offset": 362607,
+          "length": 13660,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icon-512.png",
+          "offset": 376267,
+          "length": 34357,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/clear.png",
+          "offset": 410624,
+          "length": 1558,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/copy.png",
+          "offset": 412182,
+          "length": 1213,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/delete.png",
+          "offset": 413395,
+          "length": 1379,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/download.png",
+          "offset": 414774,
+          "length": 905,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/exit.png",
+          "offset": 415679,
+          "length": 1146,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/home.png",
+          "offset": 416825,
+          "length": 995,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/move.png",
+          "offset": 417820,
+          "length": 1051,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/new_folder.png",
+          "offset": 418871,
+          "length": 3593,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/rename.png",
+          "offset": 422464,
+          "length": 303,
+          "type": "image/png"
+        },
+        {
+          "path": "media/icons/upload.png",
+          "offset": 422767,
+          "length": 936,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/btn_redo.png",
+          "offset": 423703,
+          "length": 1470,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/btn_run.png",
+          "offset": 425173,
+          "length": 1217,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/btn_stop.png",
+          "offset": 426390,
+          "length": 2853,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/btn_undo.png",
+          "offset": 429243,
+          "length": 1494,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_about.png",
+          "offset": 430737,
+          "length": 3941,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_auto_start_blocks.png",
+          "offset": 434678,
+          "length": 5610,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_autostart.png",
+          "offset": 440288,
+          "length": 1556,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_ble_settings.png",
+          "offset": 441844,
+          "length": 9132,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_blocks_display.png",
+          "offset": 450976,
+          "length": 2955,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_bluetooth.png",
+          "offset": 453931,
+          "length": 7192,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_bluetooth_connected.png",
+          "offset": 461123,
+          "length": 7308,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_bluetooth_disconnected.png",
+          "offset": 468431,
+          "length": 7192,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_bluetooth_error.png",
+          "offset": 475623,
+          "length": 7280,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_changelog.png",
+          "offset": 482903,
+          "length": 4821,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_device_info.png",
+          "offset": 487724,
+          "length": 3914,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_examples.png",
+          "offset": 491638,
+          "length": 6935,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_extensions.png",
+          "offset": 498573,
+          "length": 5203,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_filemanager.png",
+          "offset": 503776,
+          "length": 1524,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_firmware.png",
+          "offset": 505300,
+          "length": 4295,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_joystick.png",
+          "offset": 509595,
+          "length": 9062,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_language.png",
+          "offset": 518657,
+          "length": 5330,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_load_shared.png",
+          "offset": 523987,
+          "length": 5854,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_menu_type.png",
+          "offset": 529841,
+          "length": 1931,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_open_esp.png",
+          "offset": 531772,
+          "length": 3373,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_open_pc.png",
+          "offset": 535145,
+          "length": 3742,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_processor.png",
+          "offset": 538887,
+          "length": 1399,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_reset.png",
+          "offset": 540286,
+          "length": 3655,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_save_esp.png",
+          "offset": 543941,
+          "length": 3150,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_save_pc.png",
+          "offset": 547091,
+          "length": 3468,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_screenshot.png",
+          "offset": 550559,
+          "length": 5296,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_share.png",
+          "offset": 555855,
+          "length": 5902,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_show_code.png",
+          "offset": 561757,
+          "length": 3257,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_theme.png",
+          "offset": 565014,
+          "length": 9958,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_toolbox_icons.png",
+          "offset": 574972,
+          "length": 2452,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_usb.png",
+          "offset": 577424,
+          "length": 6975,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_usb_connected.png",
+          "offset": 584399,
+          "length": 6917,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_usb_disconnected.png",
+          "offset": 591316,
+          "length": 5595,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_usb_error.png",
+          "offset": 596911,
+          "length": 6975,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_version.png",
+          "offset": 603886,
+          "length": 1133,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_webrepl_connected.png",
+          "offset": 605019,
+          "length": 5085,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_webrepl_disconnected.png",
+          "offset": 610104,
+          "length": 2926,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_welcome.png",
+          "offset": 613030,
+          "length": 10084,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/menu_device.png",
+          "offset": 623114,
+          "length": 1399,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/menu_info.png",
+          "offset": 624513,
+          "length": 3914,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/menu_project.png",
+          "offset": 628427,
+          "length": 2895,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/menu_settings.png",
+          "offset": 631322,
+          "length": 7480,
+          "type": "image/png"
+        },
+        {
+          "path": "media/quote0.png",
+          "offset": 638802,
+          "length": 771,
+          "type": "image/png"
+        },
+        {
+          "path": "media/quote1.png",
+          "offset": 639573,
+          "length": 738,
+          "type": "image/png"
+        },
+        {
+          "path": "media/sprites.png",
+          "offset": 640311,
+          "length": 2595,
+          "type": "image/png"
+        },
+        {
+          "path": "media/topbar_blk.png",
+          "offset": 642906,
+          "length": 60174,
+          "type": "image/png"
+        },
+        {
+          "path": "media/usb_img0.gif",
+          "offset": 703080,
+          "length": 39721,
+          "type": "image/gif"
+        },
+        {
+          "path": "media/usb_img0.png",
+          "offset": 742801,
+          "length": 7512,
+          "type": "image/png"
+        },
+        {
+          "path": "media/usb_img1.png",
+          "offset": 750313,
+          "length": 6826,
+          "type": "image/png"
+        },
+        {
+          "path": "media/usb_img2.png",
+          "offset": 757139,
+          "length": 10061,
+          "type": "image/png"
+        },
+        {
+          "path": "media/usb_img3.png",
+          "offset": 767200,
+          "length": 11366,
+          "type": "image/png"
+        },
+        {
+          "path": "media/usb_img4.png",
+          "offset": 778566,
+          "length": 11645,
+          "type": "image/png"
+        },
+        {
+          "path": "media/usb_img5.png",
+          "offset": 790211,
+          "length": 10189,
+          "type": "image/png"
+        },
+        {
+          "path": "media/welcome/advanced.png",
+          "offset": 800400,
+          "length": 92046,
+          "type": "image/png"
+        },
+        {
+          "path": "media/welcome/basic.png",
+          "offset": 892446,
+          "length": 31348,
+          "type": "image/png"
+        },
+        {
+          "path": "media/welcome/empty.png",
+          "offset": 923794,
+          "length": 110071,
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "path": "display_designer.pak",
+      "sha256": "34b40925994f5ed3706e11f7a32935b2be8e6a149ac6ec7ba7bb111f3318a921",
+      "files": [
+        {
+          "path": "js/display_designer/default_fonts/7_Seg_33x19.mfnt",
+          "offset": 0,
+          "length": 6920,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/7_Seg_33x19.png",
+          "offset": 6920,
+          "length": 397,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_13.mfnt",
+          "offset": 7317,
+          "length": 1352,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_13.png",
+          "offset": 8669,
+          "length": 252,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_13_bold.mfnt",
+          "offset": 8921,
+          "length": 1352,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_13_bold.png",
+          "offset": 10273,
+          "length": 251,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_16.mfnt",
+          "offset": 10524,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_16.png",
+          "offset": 12068,
+          "length": 286,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_16_bold.mfnt",
+          "offset": 12354,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_16_bold.png",
+          "offset": 13898,
+          "length": 268,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_8.mfnt",
+          "offset": 14166,
+          "length": 488,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_8.png",
+          "offset": 14654,
+          "length": 215,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_8_bold.mfnt",
+          "offset": 14869,
+          "length": 488,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/Tamzen_8_bold.png",
+          "offset": 15357,
+          "length": 229,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_12x24.mfnt",
+          "offset": 15586,
+          "length": 3464,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_12x24.png",
+          "offset": 19050,
+          "length": 449,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_16x28.mfnt",
+          "offset": 19499,
+          "length": 6152,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_16x28.png",
+          "offset": 25651,
+          "length": 434,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_3x6.mfnt",
+          "offset": 26085,
+          "length": 296,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_3x6.png",
+          "offset": 26381,
+          "length": 208,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_5x8.mfnt",
+          "offset": 26589,
+          "length": 488,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_5x8.png",
+          "offset": 27077,
+          "length": 257,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_6x14_bold.mfnt",
+          "offset": 27334,
+          "length": 1160,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_6x14_bold.png",
+          "offset": 28494,
+          "length": 247,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_7x16.mfnt",
+          "offset": 28741,
+          "length": 1352,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/font_7x16.png",
+          "offset": 30093,
+          "length": 320,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_12.mfnt",
+          "offset": 30413,
+          "length": 1160,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_12.png",
+          "offset": 31573,
+          "length": 250,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_16.mfnt",
+          "offset": 31823,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_16.png",
+          "offset": 33367,
+          "length": 253,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_24.mfnt",
+          "offset": 33620,
+          "length": 3464,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_24.png",
+          "offset": 37084,
+          "length": 317,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_32.mfnt",
+          "offset": 37401,
+          "length": 6152,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_32.png",
+          "offset": 43553,
+          "length": 388,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_64.mfnt",
+          "offset": 43941,
+          "length": 24584,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_64.png",
+          "offset": 68525,
+          "length": 544,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_8.mfnt",
+          "offset": 69069,
+          "length": 488,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/spleen_8.png",
+          "offset": 69557,
+          "length": 236,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_12_bold.mfnt",
+          "offset": 69793,
+          "length": 1160,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_12_bold.png",
+          "offset": 70953,
+          "length": 254,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_14_bold.mfnt",
+          "offset": 71207,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_14_bold.png",
+          "offset": 72751,
+          "length": 259,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_14_narrow.mfnt",
+          "offset": 73010,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_14_narrow.png",
+          "offset": 74554,
+          "length": 263,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_16_bold.mfnt",
+          "offset": 74817,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_16_bold.png",
+          "offset": 76361,
+          "length": 260,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_16_narrow.mfnt",
+          "offset": 76621,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_16_narrow.png",
+          "offset": 78165,
+          "length": 263,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_20_bold.mfnt",
+          "offset": 78428,
+          "length": 2888,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_20_bold.png",
+          "offset": 81316,
+          "length": 285,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_20_narrow.mfnt",
+          "offset": 81601,
+          "length": 2888,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_20_narrow.png",
+          "offset": 84489,
+          "length": 284,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_22_bold.mfnt",
+          "offset": 84773,
+          "length": 3176,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_22_bold.png",
+          "offset": 87949,
+          "length": 308,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_22_narrow.mfnt",
+          "offset": 88257,
+          "length": 3176,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_22_narrow.png",
+          "offset": 91433,
+          "length": 311,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_24_bold.mfnt",
+          "offset": 91744,
+          "length": 3464,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_24_bold.png",
+          "offset": 95208,
+          "length": 328,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_24_narrow.mfnt",
+          "offset": 95536,
+          "length": 3464,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_24_narrow.png",
+          "offset": 99000,
+          "length": 333,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_28_narrow.mfnt",
+          "offset": 99333,
+          "length": 5384,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_28_narrow.png",
+          "offset": 104717,
+          "length": 339,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_32_bold.mfnt",
+          "offset": 105056,
+          "length": 6152,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_32_bold.png",
+          "offset": 111208,
+          "length": 363,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_32_narrow.mfnt",
+          "offset": 111571,
+          "length": 6152,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/default_fonts/ter_32_narrow.png",
+          "offset": 117723,
+          "length": 362,
+          "type": "image/png"
+        },
+        {
+          "path": "js/display_designer/system_fonts/Bm437_Cordata_PPC-21.mfnt",
+          "offset": 118085,
+          "length": 5000,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/system_fonts/Bm437_IBM_BIOS.mfnt",
+          "offset": 123085,
+          "length": 776,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/system_fonts/Bm437_IBM_EGA_8x14.mfnt",
+          "offset": 123861,
+          "length": 1352,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/system_fonts/Bm437_IBM_VGA_8x16.mfnt",
+          "offset": 125213,
+          "length": 1544,
+          "type": "application/octet-stream"
+        },
+        {
+          "path": "js/display_designer/system_fonts/Bm437_ToshibaSat_9x16.mfnt",
+          "offset": 126757,
+          "length": 1736,
+          "type": "application/octet-stream"
+        }
+      ]
+    }
+  ]
+}

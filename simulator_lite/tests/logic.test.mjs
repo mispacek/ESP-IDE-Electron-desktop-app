@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { parseFilesList } from '../runtime/fs-loader.js';
+import { loadFilesList, parseFilesList } from '../runtime/fs-loader.js';
 import {
   requiredAssetsForConfig,
   validateConfig,
@@ -30,6 +30,35 @@ for (const entry of entries) await stat(new URL(`../filesystem/${entry.source}`,
 assert.ok(entries.some((entry) => entry.source === 'servo.py' && entry.target === '/lib/'));
 assert.ok(entries.some((entry) => entry.source === 'espide_monofont.py' && entry.target === '/lib/'));
 assert.ok(entries.every((entry) => !('sha256' in entry)));
+
+const originalFetch = globalThis.fetch;
+const distributionRequests = [];
+globalThis.fetch = async (url, options) => {
+  distributionRequests.push({ url: String(url), cache: options?.cache });
+  if (String(url).includes('files.lst')) {
+    return { ok: true, text: async () => 'module.py;/lib/' };
+  }
+  return { ok: true, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+};
+try {
+  const written = new Map();
+  await loadFilesList({
+    FS: {
+      mkdirTree() {},
+      writeFile(path, data) { written.set(path, new Uint8Array(data)); },
+    },
+  }, {
+    baseUrl: 'https://example.test/filesystem/',
+    cacheVersion: 'release-2',
+    cacheMode: 'reload',
+  });
+  assert.deepEqual([...written], [['/lib/module.py', new Uint8Array([1, 2, 3])]]);
+  assert.equal(distributionRequests.length, 2);
+  assert.ok(distributionRequests.every((request) => request.cache === 'reload'));
+  assert.ok(distributionRequests.every((request) => new URL(request.url).searchParams.get('v') === 'release-2'));
+} finally {
+  globalThis.fetch = originalFetch;
+}
 
 const frameBridge = await readFile(new URL('../frame-bridge.js', import.meta.url), 'utf8');
 assert.match(frameBridge, /readFile\('\/idecode'\)/);
@@ -104,6 +133,10 @@ assert.match(ideIndex, /userSettings\.processor = DEFAULT_PROCESSOR;/);
 assert.match(ideIndex, /ensureSimulatorBridge/);
 assert.match(
   ideIndex,
+  /const selected = document\.getElementById\('processorDropdown'\)\?\.value \|\|[\s\S]{0,100}?userSettings && userSettings\.processor/,
+);
+assert.match(
+  ideIndex,
   /if \(newProc === 'Simulator'\) \{\s*updateBleVisibility\(newProc\);[\s\S]{0,300}?\.activate\(\)/,
 );
 assert.match(
@@ -121,6 +154,16 @@ assert.match(ideBridge, /document\.addEventListener\('keyup', this\._onDocumentK
 assert.match(ideBridge, /parseRawReplResponse/);
 assert.match(ideBridge, /frameReady/);
 assert.match(ideBridge, /resetForUpload\(\)/);
+assert.match(ideBridge, /isConnected\(\)\s*{\s*return this\.active && this\.connected && this\.transportReady;/);
+assert.match(ideBridge, /_notifyHostConnectionChanged\(\)[\s\S]{0,180}?nmSyncState/);
+assert.match(
+  ideBridge,
+  /detail\.type === 'ready'[\s\S]{0,1400}?this\._notifyHostConnectionChanged\(\)/,
+);
+assert.match(
+  ideBridge,
+  /compact === 'info\(\)'[\s\S]{0,180}?_writeTerminal\(`\$\{compact\}\\n`[\s\S]{0,180}?code: compact/,
+);
 assert.match(ideBridge, /frameSession/);
 assert.doesNotMatch(ideBridge, /selector\?\.addEventListener\('change'/);
 for (const method of [
@@ -178,7 +221,17 @@ assert.equal(toolboxNumber('neopixel_init', 'pin'), 29);
 assert.equal(toolboxNumber('neopixel_init', 'number'), 8);
 const espIdeHtaccess = await readFile(new URL('../../esp_ide_v2/.htaccess', import.meta.url), 'utf8');
 assert.match(espIdeHtaccess, /Cross-Origin-Opener-Policy\s+"same-origin"/);
-assert.match(espIdeHtaccess, /Cross-Origin-Embedder-Policy\s+"credentialless"/);
+assert.match(espIdeHtaccess, /Cross-Origin-Embedder-Policy\s+"require-corp"/);
+for (const embeddedPageHtaccessUrl of [
+  '../../instalace_new/.htaccess',
+  '../../en/instalace_new/.htaccess',
+  '../../addons/.htaccess',
+  '../../en/addons/.htaccess',
+]) {
+  const embeddedPageHtaccess = await readFile(new URL(embeddedPageHtaccessUrl, import.meta.url), 'utf8');
+  assert.match(embeddedPageHtaccess, /Cross-Origin-Embedder-Policy\s+"require-corp"/);
+  assert.match(embeddedPageHtaccess, /Cross-Origin-Resource-Policy\s+"cross-origin"/);
+}
 
 const duty = (microseconds, frequency = 50) => Math.round(microseconds * frequency * 65535 / 1_000_000);
 assert.ok(Math.abs(servoAngle(duty(1500), 50) - 90) < 0.1);

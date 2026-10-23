@@ -28,6 +28,8 @@ const requiredAsar = [
   'electron/main/protocol-handler.js',
   'electron/main/http-proxy.js',
   'electron/main/runtime-paths.js',
+  'electron/main/external-content.js',
+  'electron/main/catalog-transport.js',
   'electron/preload/bluetooth-picker-preload.js',
   'electron/preload/legacy-storage-preload.js',
   'electron/preload/main-preload.js',

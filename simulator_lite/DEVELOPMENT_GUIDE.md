@@ -22,8 +22,8 @@ V této etapě byly implementovány a staticky/headless ověřeny tyto části:
 - reset lifecycle virtuálních `Pin`/`PWM`, odstranění dvojího pollingu,
   dávkování GPIO/PWM/NeoPixel výstupů, DOM aktualizace v RAF a suspend/resume;
 - distribuční základ se načítá z `simulator_lite/filesystem/`, IndexedDB overlay
-  se aplikuje před `boot.py`/`main.py`, ale při nové relaci ESP IDE se jednou
-  smaže; cache token vlastních modulů se přebírá z `APP_VERSION` hostitele;
+  se aplikuje před `boot.py`/`main.py` a nese verzi základu; změna `APP_VERSION`
+  obnoví distribuční soubory, zachová vlastní a konfliktní úpravy zazálohuje;
 - `Scene` používá rozšiřitelný registr factory funkcí místo typového řetězce
   `if`; skutečný WASM friendly/raw REPL, raw chybový kanál a binární zápis jsou
   pokryty headless testem a bridge má Filemanager bufferové API;
@@ -36,8 +36,8 @@ V této etapě byly implementovány a staticky/headless ověřeny tyto části:
   přechodů;
 - virtuální `machine.Pin` podporuje pull-up/pull-down, hrany i úrovňové IRQ,
   běžné mode/drive/hold nastavení a exportuje `disable_irq()`/`enable_irq()`;
-- `esp_ide_v2/.htaccess` izoluje i horní dokument pomocí COOP a COEP
-  `credentialless`. Samotné hlavičky iframe nestačí: bez izolovaného parentu se
+- `esp_ide_v2/.htaccess` izoluje i horní dokument pomocí COOP a WebKitem
+  podporovaného COEP `require-corp`. Samotné hlavičky iframe nestačí: bez izolovaného parentu se
   karta enkodéru hýbe, ale blokovaný Worker nepřevezme A/B `postMessage`;
 - `/home`, `/proc` a `/tmp` se po startu Emscripten MEMFS odstraní. `/dev`
   musí zůstat kvůli TTY/REPL, ale Worker i `fm_rpc.py` ho v uživatelském
@@ -89,7 +89,7 @@ za běhu programu, který zapisuje do konzole: první `fm_list()` může skonči
 `RPC_REMOTE_ERROR` s `KeyboardInterrupt` uvnitř `machine._poll()`. Podrobnosti,
 návrh opravy a regresní scénáře jsou v kapitole 4.7. Stále nejsou potvrzeny
 všechny operace Filemanageru, Ctrl+C ve všech stavech a ztráta iframe/Workeru.
-Před veřejným nasazením COEP `credentialless` samostatně ověř externí iframe
+Před veřejným nasazením COEP `require-corp` samostatně ověř externí iframe
 instalátoru a doplňků, zejména pokud by jejich serverová relace používala cookies.
 Další I2C zařízení, socket endpointy a širší Worker integrační harness jsou
 vhodné pro výkonnější AI.
@@ -554,10 +554,10 @@ opožděné odpovědi staré instance.
   Regex kontroly a přímý headless WASM test závod z kapitoly 4.7 nezachytí.
 - Výkon byl živě pozorován přibližně na 33 FPS ve složené OLED/servo/enkodér
   scéně, ale chybí opakovatelné měření CPU, paměti, latence vstupu a dlouhého běhu.
-- COEP `credentialless` je nutný pro `SharedArrayBuffer`, ale může ovlivnit
+- COEP `require-corp` je nutný pro `SharedArrayBuffer`, ale může ovlivnit
   externí iframe závislé na cookies. Ověřit instalátor a doplňky před vydáním.
-- Build ID je stále ručně opakované na více místech, takže hrozí směs starých a
-  nových Worker modulů po částečné aktualizaci cache.
+- Verzi distribuce je nutné při každém vydání změnit v jediném `APP_VERSION`;
+  bez nového tokenu nelze odlišit záměrnou aktualizaci od stejného vydání.
 
 
 
@@ -1145,8 +1145,9 @@ Další práce má rozšířit živou regresní matici bez návratu k RPC `quies
 
 1. opakovat restartovací test také s nekoperativní smyčkou bez `_poll()`;
 2. pokrýt zápis binárního souboru, přesun, přejmenování a smazání ve Filemanageru;
-3. ověřit, že poslední publikovaný overlay přežije target switch a že reload
-   horní stránky naopak obnoví tovární `boot.py`, `main.py` a knihovny;
+3. ověřit, že poslední publikovaný overlay přežije target switch i reload a že
+   změna `APP_VERSION` obnoví distribuční `boot.py`, `main.py` a knihovny bez
+   ztráty vlastních souborů;
 4. spustit `npm.cmd test` a živý Chrome test bez nových chyb konzole.
 
 Do tohoto patche nepřidávej periferie ani obecný refaktor Workeru. Pokud je pro

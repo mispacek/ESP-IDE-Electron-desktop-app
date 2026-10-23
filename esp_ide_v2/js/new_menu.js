@@ -12,7 +12,7 @@
       'item_autostart', 'item_open_pc', 'item_save_pc',
       'item_open_esp', 'item_save_esp', 'item_share',
       'item_load_shared', 'item_examples', 'item_show_code', 'item_extensions',
-      'item_blocks_display', 'item_screenshot',
+      'item_blocks_display', 'item_screenshot', 'item_welcome',
       'item_processor', 'item_usb', 'item_bluetooth',
       'item_usb_disconnected', 'item_usb_connected', 'item_usb_error',
       'item_bluetooth_disconnected', 'item_bluetooth_connected', 'item_bluetooth_error',
@@ -36,6 +36,8 @@
     }
   };
 
+  var WELCOME_SEEN_KEY = 'welcomeSeen';
+
   var FALLBACK = {
     'newMenu.project': 'Projekt',
     'newMenu.device': 'Zařízení',
@@ -58,6 +60,7 @@
     'newMenu.extensions': 'Správce doplňků',
     'newMenu.blocksDisplay': 'Zobrazení bloků',
     'newMenu.screenshot': 'Snímek workspace',
+    'newMenu.welcome': 'Uvítací nabídka',
     'newMenu.processor': 'Procesor',
     'newMenu.connectUSB': 'Připojení USB',
     'newMenu.disconnectUSB': 'Odpojit USB',
@@ -117,7 +120,17 @@
     'examples.items.game05': 'Space Invaders',
     'examples.comingSoon': 'Příklady se připravují',
     'examples.loading': 'Načítám příklad…',
-    'examples.loadError': 'Příklad se nepodařilo načíst. Aktuální projekt zůstal beze změny.'
+    'examples.loadError': 'Příklad se nepodařilo načíst. Aktuální projekt zůstal beze změny.',
+    'welcome.title': 'Vítejte v ESP IDE',
+    'welcome.intro': 'Vyberte si, jak chcete začít.',
+    'welcome.simulatorNote': 'Nepotřebujete žádný procesor ani vývojovou desku. Oba příklady používají vestavěný simulátor.',
+    'welcome.close': 'Zavřít uvítací okno',
+    'welcome.basic.title': 'První kroky: Blikání LED',
+    'welcome.basic.description': 'Jednoduchý projekt pro seznámení s ESP IDE. Uvidíte, jak spolupracují bloky, digitální výstup a časování.',
+    'welcome.advanced.title': 'Prozkoumat hotový projekt',
+    'welcome.advanced.description': 'Otevřete hotový interaktivní projekt a podívejte se, jak ESP IDE spojuje bloky, proměnné, logiku a grafiku.',
+    'welcome.empty.title': 'Začít od začátku',
+    'welcome.empty.description': 'Otevřete prázdný editor bez načtení příkladu. Nejlepší volba, pokud už víte, co chcete vytvořit.'
   };
 
   var state = {
@@ -895,7 +908,11 @@
       }
 
       if (!projectText) throw lastError || new Error('Example file is unavailable');
-      await window.__espideFM_openBlocksFromString(projectText, sourceUrl, { rethrow: true });
+      await window.__espideFM_openBlocksFromString(projectText, sourceUrl, {
+        rethrow: true,
+        projectType: 'example',
+        exampleId: relativeFile
+      });
       Swal.close();
     } catch (e) {
       Swal.close();
@@ -904,6 +921,140 @@
     } finally {
       state.exampleLoading = false;
     }
+  }
+
+  /**
+   * Shows the first-run welcome choices after the editor is ready.
+   * Every close path records the choice before the dialog can appear again.
+   */
+  function showWelcomeDialogIfNeeded(options) {
+    var wasPreviouslySeen = readSettings()[WELCOME_SEEN_KEY] === true;
+    var force = !!(options && options.force === true);
+    if ((!force && wasPreviouslySeen) || !window.Swal) return Promise.resolve(false);
+
+    var choices = [
+      { id: 'basic', file: 'Basic/01.blk' },
+      { id: 'advanced', file: 'Games/03.blk' },
+      { id: 'empty', file: '' }
+    ];
+    var selectedChoice = '';
+    var selectedFile = '';
+    var choiceRecorded = false;
+
+    var content = document.createElement('div');
+    content.className = 'nm-welcome-content';
+
+    var intro = document.createElement('p');
+    intro.className = 'nm-welcome-intro';
+    intro.textContent = nmT('welcome.intro');
+    content.appendChild(intro);
+
+    var grid = document.createElement('div');
+    grid.className = 'nm-welcome-grid';
+    choices.forEach(function (choice) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'nm-welcome-choice';
+      button.setAttribute('data-welcome-choice', choice.id);
+
+      var preview = document.createElement('span');
+      preview.className = 'nm-welcome-preview nm-welcome-preview-' + choice.id;
+      preview.setAttribute('aria-hidden', 'true');
+
+      var previewImage = document.createElement('img');
+      previewImage.className = 'nm-welcome-preview-image';
+      var previewPath = 'media/welcome/' + choice.id + '.png';
+      previewImage.src = (typeof window.withAppVersion === 'function')
+        ? window.withAppVersion(previewPath)
+        : previewPath;
+      previewImage.alt = '';
+      previewImage.draggable = false;
+      previewImage.onerror = function () {
+        // Keep the stable themed placeholder visible if an original asset fails.
+        this.hidden = true;
+      };
+      preview.appendChild(previewImage);
+      button.appendChild(preview);
+
+      var copy = document.createElement('span');
+      copy.className = 'nm-welcome-copy';
+
+      var title = document.createElement('span');
+      title.className = 'nm-welcome-choice-title';
+      title.textContent = nmT('welcome.' + choice.id + '.title');
+      copy.appendChild(title);
+
+      var description = document.createElement('span');
+      description.className = 'nm-welcome-choice-description';
+      description.textContent = nmT('welcome.' + choice.id + '.description');
+      copy.appendChild(description);
+
+      button.appendChild(copy);
+      grid.appendChild(button);
+    });
+    content.appendChild(grid);
+
+    var simulatorNote = document.createElement('p');
+    simulatorNote.className = 'nm-welcome-simulator-note';
+    simulatorNote.textContent = nmT('welcome.simulatorNote');
+    content.appendChild(simulatorNote);
+
+    function recordChoice(choice) {
+      if (choiceRecorded) return;
+      choiceRecorded = true;
+      writeSettings({ [WELCOME_SEEN_KEY]: true });
+      // Reopening the dialog from Project is a help action, not first-run onboarding.
+      if (!wasPreviouslySeen) {
+        window.ESPIDE_TELEMETRY?.track('welcome_choice', { choice: choice });
+      }
+    }
+
+    return Swal.fire({
+      title: nmT('welcome.title'),
+      html: content,
+      showConfirmButton: false,
+      showCloseButton: true,
+      closeButtonAriaLabel: nmT('welcome.close'),
+      allowOutsideClick: true,
+      allowEscapeKey: true,
+      backdrop: true,
+      customClass: {
+        popup: 'nm-welcome-popup',
+        htmlContainer: 'nm-welcome-html'
+      },
+      didOpen: function (popup) {
+        popup.querySelectorAll('[data-welcome-choice]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            selectedChoice = button.getAttribute('data-welcome-choice') || 'dismiss';
+            var selected = choices.find(function (choice) { return choice.id === selectedChoice; });
+            selectedFile = selected ? selected.file : '';
+            recordChoice(selectedChoice);
+            Swal.close();
+          });
+        });
+      }
+    }).then(function () {
+      if (!choiceRecorded) recordChoice('dismiss');
+
+      if (selectedFile) return loadExampleProject(selectedFile);
+      if (selectedChoice === 'empty') {
+        var workspace = window.demoWorkspace || (window.Blockly && Blockly.mainWorkspace);
+        if (workspace && typeof workspace.clear === 'function' &&
+            typeof window.insertStarterProgramBlocks === 'function') {
+          window.ESPIDE_TELEMETRY?.beginProgrammaticEdit();
+          try {
+            workspace.clear();
+            window.insertStarterProgramBlocks();
+            if (typeof window.updateEditorFromBlocklyWorkspace === 'function') {
+              window.updateEditorFromBlocklyWorkspace();
+            }
+          } finally {
+            window.ESPIDE_TELEMETRY?.endProgrammaticEdit();
+          }
+        }
+      }
+      return true;
+    });
   }
 
   /** Fills the compact category tree from js/examples_catalog.js. */
@@ -1318,6 +1469,9 @@
     //dd.appendChild(makeSepItem());
     dd.appendChild(makeItem('item_blocks_display', 'newMenu.blocksDisplay', function () { return safeCall(window.custom_blocks_select); }));
     dd.appendChild(makeItem('item_screenshot', 'newMenu.screenshot', function () { return safeCall(window.captureWorkspaceScreenshotFromMenu); }));
+    dd.appendChild(makeItem('item_welcome', 'newMenu.welcome', function () {
+      return showWelcomeDialogIfNeeded({ force: true });
+    }));
   }
 
   /**
@@ -2211,6 +2365,12 @@
   };
   window.nmUpdateIcons = updateAllIcons;
   window.nmApplyLayout = applyLayout;
+  window.nmShowWelcomeIfNeeded = showWelcomeDialogIfNeeded;
 
-  setTimeout(init, 250);
+  setTimeout(function () {
+    // The web build resolves this after the current asset cache is ready.
+    // Electron starts with an already resolved promise; failures also resolve
+    // through the existing network fallback, so the menu can never stay stuck.
+    Promise.resolve(window.__espideSwStartupReady).then(init, init);
+  }, 250);
 })();

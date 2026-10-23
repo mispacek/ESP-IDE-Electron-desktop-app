@@ -129,8 +129,12 @@ class MicroPythonBLE {
     this._encoder = null;
     this._decoder = null;
     this._ft_active = false;
+    this._ft_sending = false;
     this._ft_ack_seq = null;
     this._ft_ack_ok = false;
+    this._ft_ack_tail = new Uint8Array(0);
+    this._ft_notice = "";
+    this._ft_error = null;
     this._ft_hello_buf = "";
     this._ft_supported = null;
     this._ft_debug = (typeof window !== 'undefined' && window.__espideBleDebug !== undefined)
@@ -159,6 +163,7 @@ class MicroPythonBLE {
         this._writeBusy = Promise.resolve();
         this._session++;              // invalidate in-flight writes
         this._ft_active = false;
+        this._ft_sending = false;
         this._ft_ack_seq = null;
         this._ft_ack_ok = false;
         this._ft_hello_buf = "";
@@ -468,14 +473,31 @@ class MicroPythonBLE {
   _onNotify(ev) {
     const v = ev.target.value;
     if (this._ft_active) {
-      // handle file-transfer ACK/NAK frames (binary)
-      for (let i = 0; i < v.byteLength; ) {
-        const b = v.getUint8(i);
-        if ((b === 0x06 || b === 0x15) && (i + 2) < v.byteLength) {
-          this._ft_ack_seq = v.getUint8(i + 1) | (v.getUint8(i + 2) << 8);
+      // Notifications form a stream: ACKs and diagnostic lines may be split.
+      const bytes = new Uint8Array(this._ft_ack_tail.length + v.byteLength);
+      bytes.set(this._ft_ack_tail);
+      bytes.set(new Uint8Array(v.buffer, v.byteOffset, v.byteLength), this._ft_ack_tail.length);
+      this._ft_ack_tail = new Uint8Array(0);
+      for (let i = 0; i < bytes.length; ) {
+        const b = bytes[i];
+        if (b === 0x06 || b === 0x15) {
+          if (i + 2 >= bytes.length) { this._ft_ack_tail = bytes.slice(i); break; }
+          this._ft_ack_seq = bytes[i + 1] | (bytes[i + 2] << 8);
           this._ft_ack_ok = (b === 0x06);
           i += 3;
           continue;
+        }
+        if (b === 10) {
+          const line = this._ft_notice.trim();
+          this._ft_notice = "";
+          // An earlier raw/friendly prompt may precede the diagnostic without
+          // a newline. Keep the explicit driver marker, not the prompt prefix.
+          const diagnostic = line.match(/BLE Error reason=[a-z_]+ errno=\d+/);
+          if (diagnostic) {
+            this._ft_error = new Error(diagnostic[0]);
+          }
+        } else {
+          this._ft_notice = (this._ft_notice + String.fromCharCode(b)).slice(-128);
         }
         i += 1;
       }
@@ -485,6 +507,7 @@ class MicroPythonBLE {
     // decode to text
     if (!this._decoder) this._decoder = new TextDecoder();
     const s = this._decoder.decode(v);
+    // Driver diagnostics also remain visible outside a managed file upload.
 
     // Filter out BLE Config lines (can appear anywhere) without altering line endings.
     let out = "";
@@ -572,7 +595,8 @@ class MicroPythonBLE {
 
   async _writePacket(packet, opts = {}) {
       const mySession = this._session;
-      this._writeBusy = this._writeBusy.then(async () => {
+      // A failed write rejects its caller, but must not poison every later write.
+      this._writeBusy = this._writeBusy.catch(() => {}).then(async () => {
         if (mySession !== this._session) throw new Error(replT("repl.ble.sessionEnded"));
         const props = this.tx?.properties || {};
         const canWnr =
@@ -587,8 +611,12 @@ class MicroPythonBLE {
   }
 
   async _writeChunked(text, opts = {}) {
+      // REPL bytes have no envelope and would become DATA during binary upload.
+      // Internal file frames use _writePacket and retain ownership of this lane.
+      if (this._ft_active) return;
       const mySession = this._session;
-      this._writeBusy = this._writeBusy.then(async () => {
+      this._writeBusy = this._writeBusy.catch(() => {}).then(async () => {
+        if (this._ft_active) return;
         const mtu = this.tx_limit || 20;               // 20 for WebBT
         if (!this._encoder) this._encoder = new TextEncoder();
         const bytes = this._toBytes(text);
@@ -643,6 +671,7 @@ class MicroPythonBLE {
   async _ft_waitAck(expectedSeq, timeoutMs) {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
+      if (this._ft_error) throw this._ft_error;
       if (this._ft_ack_seq !== null) {
         const seq = this._ft_ack_seq;
         const ok = this._ft_ack_ok;
@@ -679,7 +708,10 @@ class MicroPythonBLE {
         await new Promise(r => setTimeout(r, 100));
       }
       if (!this.rawResponseBuffer.includes("raw REPL")) {
-        throw new Error(replT("repl.ble.rawEnterFailed"));
+        // Identify this existing handshake failure without changing BLE traffic or timing.
+        const error = new Error(replT("repl.ble.rawEnterFailed"));
+        error.code = "BLE_REPL_NOT_CONFIRMED";
+        throw error;
       }
     } catch (e) {
       console.error(e);
@@ -722,6 +754,8 @@ class MicroPythonBLE {
   }
 
   async _sendFileBinary(filename, content, init=false) {
+      if (this._ft_sending) throw new Error("Another file transfer is in progress");
+      this._ft_sending = true;
       const bar = document.getElementById("myProgress");
       if (bar) { bar.style.transition = "none"; bar.style.opacity = 1; bar.style.width = "0%"; }
       const prevMute = this.mute_terminal;
@@ -780,6 +814,9 @@ class MicroPythonBLE {
         this._ft_active = true;
         this._ft_ack_seq = null;
         this._ft_ack_ok = false;
+        this._ft_ack_tail = new Uint8Array(0);
+        this._ft_notice = "";
+        this._ft_error = null;
 
         const payloadMaxRaw = this._ft_payload_max || 20;
         const payloadMax = this._ble_safe_mode
@@ -832,9 +869,7 @@ class MicroPythonBLE {
             const nearEnd = (bytes.length - (offset + dataLen)) <= (maxData * 2);
             const forceWriteWithResponse = this._ble_safe_mode || !canWnr || nearEnd;
             // Bluefy/iOS can defer reading BufferSource; use immutable packet copy.
-            const outPkt = this._ble_safe_mode
-              ? new Uint8Array(pkt.subarray(0, 4 + dataLen))
-              : pkt.subarray(0, 4 + dataLen);
+            const outPkt = new Uint8Array(pkt.subarray(0, 4 + dataLen));
             await writePacket(outPkt, { forceWriteWithResponse });
             lastSeqSent = seq;
             seq = (seq + 1) & 0xFFFF;
@@ -971,10 +1006,13 @@ class MicroPythonBLE {
         this._ft_active = false;
         this._ft_ack_seq = null;
         this._ft_ack_ok = false;
+        this._ft_sending = false;
       }
   }
 
   async _sendFileLegacy(filename, content, init=false) {
+      if (this._ft_sending) throw new Error("Another file transfer is in progress");
+      this._ft_sending = true;
       try {
         const bar = document.getElementById("myProgress");
         if (bar) { bar.style.transition = "none"; bar.style.opacity = 1; bar.style.width = "0%"; }
@@ -1030,6 +1068,8 @@ class MicroPythonBLE {
         console.error(e);
         this.terminal.writeln("**" + replT("repl.ble.sendFileError", { error: e.message }) + "**");
         throw e;
+      } finally {
+        this._ft_sending = false;
       }
   }
 

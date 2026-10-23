@@ -30,6 +30,9 @@ const ideBridge = await readFile(new URL('../ide-bridge.js', import.meta.url), '
 const frameBridge = await readFile(new URL('../frame-bridge.js', import.meta.url), 'utf8');
 const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const embed = await readFile(new URL('../embed.js', import.meta.url), 'utf8');
+const simulatorIndex = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const worker = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
+const fsLoader = await readFile(new URL('../runtime/fs-loader.js', import.meta.url), 'utf8');
 const index = await readFile(new URL('../../esp_ide_v2/index.html', import.meta.url), 'utf8');
 
 assert.match(ideBridge, /async restartRuntime\(\)[\s\S]*?await this\._request\('restart'\)[\s\S]*?catch[\s\S]*?_reloadFrame\(\)/);
@@ -44,9 +47,18 @@ assert.match(ideBridge, /_beginFloatingDrag\(event\)/);
 assert.match(frameBridge, /message\.session !== FRAME_SESSION/);
 assert.match(frameBridge, /message\.type === 'restart'[\s\S]*?await controller\.restart\(\)/);
 assert.match(embed, /async restart\(\)[\s\S]*?this\.ready = this\._startWorker\(\)/);
-assert.match(embed, /cacheVersion: MODULE_VERSION/);
+assert.match(embed, /cacheVersion: DISTRIBUTION_VERSION/);
+assert.match(embed, /refreshDistribution: this\.filesystemBaseVersion !== DISTRIBUTION_VERSION/);
 assert.match(embed, /event\.data\?\.type === 'bootstrap-ready'[\s\S]*?worker\.postMessage\(\{[\s\S]*?type: 'init'/);
-assert.match(await readFile(new URL('../worker.js', import.meta.url), 'utf8'), /post\('bootstrap-ready'\)/);
+assert.match(worker, /post\('bootstrap-ready'\)/);
+assert.match(index, /new URL\('\.\.\/simulator_lite\/ide-bridge\.js'[^;]*[\s\S]*?searchParams\.set\('v', APP_VERSION\)/);
+assert.match(ideBridge, /url\.searchParams\.set\('v', IDE_BRIDGE_VERSION\)/);
+assert.match(simulatorIndex, /stylesheetUrl\.searchParams\.set\('v', simulatorVersion\)/);
+assert.match(simulatorIndex, /appUrl\.searchParams\.set\('v', version\)/);
+assert.match(app, /if \(APP_VERSION\) url\.searchParams\.set\('v', APP_VERSION\)/);
+assert.match(embed, /workerUrl\.searchParams\.set\('v', MODULE_VERSION\)/);
+assert.match(worker, /cacheMode: distributionCacheMode/);
+assert.match(fsLoader, /fetch\(versionedUrl\(filesListUrl, cacheVersion\), \{ cache: cacheMode \}\)/);
 
 const resetIndex = index.indexOf('await dev.resetForUpload()');
 const backupIndex = index.indexOf('await uploadAutomaticBlocklyBackup(dev)', resetIndex);
@@ -54,6 +66,8 @@ const idecodeIndex = index.indexOf('await dev.sendFile("idecode"', resetIndex);
 assert.ok(resetIndex >= 0 && resetIndex < backupIndex && backupIndex < idecodeIndex);
 
 assert.match(app, /factoryResetOnBoot: pageParams\.get\('factoryReset'\) === '1'/);
+assert.match(ideBridge, /this\.factoryResetPending = false/);
+assert.doesNotMatch(ideBridge, /this\.factoryResetPending = true/);
 assert.match(app, /document\.documentElement\.dataset\.embed = embedded/);
 assert.match(embed, /root\.dataset\.theme = theme/);
 assert.match(index, /terminalElement\.clientWidth \|\| getWidth\(\)/);

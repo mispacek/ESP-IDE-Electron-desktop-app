@@ -1,8 +1,9 @@
 // Optional ESP IDE host adapter.
 //
-// The IDE remains a normal, non-isolated document.  It talks to the isolated
-// Simulator Lite page through an iframe, which keeps the Worker/SAB runtime
-// outside the existing USB/BLE/WebREPL transport implementations.
+// The IDE host and Simulator Lite iframe are cross-origin isolated so the
+// Worker can receive live hardware inputs through SharedArrayBuffer while
+// blocking MicroPython code runs. The bridge remains separate from the
+// existing USB/BLE/WebREPL transport implementations.
 
 const IDE_BRIDGE_VERSION = new URL(import.meta.url).searchParams.get('v');
 const moduleUrl = (path) => {
@@ -323,7 +324,7 @@ class SimulatorFrameTransport {
     this.rawMode = false;
     this.rawResponseBuffer = '';
     this.frameSession = 0;
-    this.factoryResetPending = true;
+    this.factoryResetPending = false;
     this.restartOnActivate = false;
     this.rpc = new RpcClient({
       send: (message, transfer) => {
@@ -892,6 +893,18 @@ class SimulatorFrameTransport {
     }
   }
 
+  _notifyHostConnectionChanged() {
+    try { globalThis.nmSyncState?.(); } catch (_) {}
+    try { globalThis.ESPIDE_AI?.notifyConnectionChanged?.(); } catch (_) {}
+    window.dispatchEvent(new CustomEvent('espide-simulator-connectionchange', {
+      detail: {
+        active: this.active,
+        connected: this.isConnected(),
+        frameReady: this.frameReady,
+      },
+    }));
+  }
+
   _startFrame({ factoryReset = false } = {}) {
     this._ensurePanel();
     clearTimeout(this.readyTimer);
@@ -901,6 +914,8 @@ class SimulatorFrameTransport {
     this.frameSession += 1;
     this.frameReady = false;
     this.connected = false;
+    this.transportReady = false;
+    this._notifyHostConnectionChanged();
     this._resetJoystickKeyboard({ notify: false });
     this.programRunning = false;
     this._setPanelStatus('starting');
@@ -940,7 +955,8 @@ class SimulatorFrameTransport {
 
   async activate() {
     this.active = true;
-    this.transportReady = true;
+    this.transportReady = this.connected;
+    this._notifyHostConnectionChanged();
     this._setConnectionButtonsHidden(true);
     this.openPanel();
     if (this.restartOnActivate && this.frame?.dataset.simulatorFrame === 'true') {
@@ -972,6 +988,7 @@ class SimulatorFrameTransport {
     this.rawMode = false;
     this.rawResponseBuffer = '';
     this.rpc.rejectAll(rpcError('RUNTIME_DEACTIVATED', 'Simulator byl deaktivován.'));
+    this._notifyHostConnectionChanged();
     this.closePanel();
     if (this.panel) this.panel.hidden = true;
     if (this.toggle) this.toggle.hidden = true;
@@ -979,9 +996,7 @@ class SimulatorFrameTransport {
   }
 
   isConnected() {
-    // A selected simulator is considered connected while its iframe starts;
-    // every operation below still waits for the ready event before sending.
-    return this.active && !!this.frame;
+    return this.active && this.connected && this.transportReady;
   }
 
   async _waitReady() {
@@ -995,6 +1010,9 @@ class SimulatorFrameTransport {
     this._ensureFrame();
     this._resetJoystickKeyboard();
     this.programRunning = false;
+    this.connected = false;
+    this.transportReady = false;
+    this._notifyHostConnectionChanged();
     try {
       await this._request('restart');
     } catch (_) {
@@ -1077,8 +1095,11 @@ class SimulatorFrameTransport {
       this.readyResolve?.(detail);
       this.readyResolve = null;
       this.readyReject = null;
+      this._notifyHostConnectionChanged();
     } else if (detail.type === 'error' && !this.connected) {
       this._setPanelStatus('error');
+      this.transportReady = false;
+      this._notifyHostConnectionChanged();
       this.readyReject?.(new Error(detail.text || 'Simulator se nespustil.'));
       this.readyResolve = null;
       this.readyReject = null;
@@ -1117,7 +1138,10 @@ class SimulatorFrameTransport {
       return this._request('run');
     }
     if (compact === 'stop_code()') return this._request('stop');
-    if (compact === 'info()') return this._request('exec', { code: "print('Simulator Lite')" });
+    if (compact === 'info()') {
+      this._writeTerminal(`${compact}\n`, 'stdout');
+      return this._request('exec', { code: compact });
+    }
     return this._request('exec', { code: text });
   }
 

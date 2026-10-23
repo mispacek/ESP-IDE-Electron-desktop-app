@@ -94,6 +94,74 @@ function bytesEqual(first, second) {
   return true;
 }
 
+function backupVersionSegment(value) {
+  const segment = String(value || 'legacy').replace(/[^a-zA-Z0-9._-]+/g, '_');
+  return segment || 'legacy';
+}
+
+function uniqueBackupPath(path, version, usedPaths) {
+  const prefix = `/.simulator-backup/${backupVersionSegment(version)}`;
+  const base = normaliseFsPath(`${prefix}${path}`);
+  let candidate = base;
+  let suffix = 1;
+  while (usedPaths.has(candidate)) {
+    candidate = `${base}.${suffix}`;
+    suffix += 1;
+  }
+  usedPaths.add(candidate);
+  return candidate;
+}
+
+/**
+ * Rebase a persisted user overlay onto a newer shipped filesystem. Shipped
+ * files always take the new release value; a user-modified shipped file is
+ * copied under /.simulator-backup before its original path is released.
+ */
+export function migrateFilesystemOverlay(value, {
+  previousBaseVersion = null,
+  currentBaseVersion = '',
+  previousDistributionPaths = [],
+  currentDistributionSnapshot = { directories: [], files: [] },
+} = {}) {
+  const overlay = cloneOverlay(value);
+  if (previousBaseVersion === currentBaseVersion) {
+    return { overlay, migrated: false, backups: [] };
+  }
+
+  const currentFiles = new Map(
+    (currentDistributionSnapshot.files || []).map((file) => [normaliseFsPath(file.path), asBytes(file.data)]),
+  );
+  const shippedPaths = new Set([
+    ...(previousDistributionPaths || []).map(normaliseFsPath),
+    ...currentFiles.keys(),
+  ]);
+  const usedPaths = new Set(overlay.files.map((file) => file.path));
+  const files = [];
+  const backups = [];
+
+  for (const file of overlay.files) {
+    if (!shippedPaths.has(file.path)) {
+      files.push(file);
+      continue;
+    }
+    const currentData = currentFiles.get(file.path);
+    if (currentData && bytesEqual(currentData, file.data)) continue;
+    const backupPath = uniqueBackupPath(file.path, previousBaseVersion, usedPaths);
+    files.push({ path: backupPath, data: asBytes(file.data) });
+    backups.push({ source: file.path, backup: backupPath });
+  }
+
+  return {
+    overlay: normaliseOverlay({
+      ...overlay,
+      deleted: overlay.deleted.filter((path) => !shippedPaths.has(path)),
+      files,
+    }),
+    migrated: true,
+    backups,
+  };
+}
+
 export function overlaysEqual(firstValue, secondValue) {
   const first = normaliseOverlay(firstValue);
   const second = normaliseOverlay(secondValue);

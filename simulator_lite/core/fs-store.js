@@ -1,8 +1,12 @@
-import { cloneOverlay, emptyOverlay, normaliseOverlay } from '../runtime/fs-overlay.js';
+import { cloneOverlay, emptyOverlay, normaliseFsPath, normaliseOverlay } from '../runtime/fs-overlay.js';
 
 const DATABASE_NAME = 'esp-ide-simulator-lite';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'filesystem-overlays';
+
+function normaliseDistributionPaths(value) {
+  return [...new Set((value || []).map(normaliseFsPath).filter((path) => path !== '/'))].sort();
+}
 
 function requestPromise(request) {
   return new Promise((resolve, reject) => {
@@ -56,23 +60,37 @@ export class IndexedDbOverlayStore {
 
   async load() {
     const database = await this._open();
-    if (!database) return emptyOverlay();
+    if (!database) {
+      return { overlay: emptyOverlay(), baseVersion: null, distributionPaths: [] };
+    }
     await this.flush();
     const transaction = database.transaction(STORE_NAME, 'readonly');
     const completion = transactionPromise(transaction);
     const record = await requestPromise(transaction.objectStore(STORE_NAME).get(this.key));
     await completion;
-    return record ? normaliseOverlay(record.overlay) : emptyOverlay();
+    return {
+      overlay: record ? normaliseOverlay(record.overlay) : emptyOverlay(),
+      baseVersion: typeof record?.baseVersion === 'string' ? record.baseVersion : null,
+      distributionPaths: normaliseDistributionPaths(record?.distributionPaths),
+    };
   }
 
-  save(value) {
+  save(value, { baseVersion = null, distributionPaths = [] } = {}) {
     const overlay = cloneOverlay(value);
+    const storedBaseVersion = typeof baseVersion === 'string' ? baseVersion : null;
+    const storedDistributionPaths = normaliseDistributionPaths(distributionPaths);
     this.writeChain = this.writeChain.catch(() => {}).then(async () => {
       const database = await this._open();
       if (!database) return;
       const transaction = database.transaction(STORE_NAME, 'readwrite');
       const completion = transactionPromise(transaction);
-      transaction.objectStore(STORE_NAME).put({ key: this.key, overlay, updatedAt: Date.now() });
+      transaction.objectStore(STORE_NAME).put({
+        key: this.key,
+        overlay,
+        baseVersion: storedBaseVersion,
+        distributionPaths: storedDistributionPaths,
+        updatedAt: Date.now(),
+      });
       await completion;
     });
     return this.writeChain;

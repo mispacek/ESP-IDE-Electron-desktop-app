@@ -18,7 +18,8 @@
     "languageLabel": "Language",
     "languageOptionEn": "English",
     "languageOptionCs": "Čeština",
-    "languageOptionDe": "Němčina"
+    "languageOptionDe": "Němčina",
+    "languageOptionEs": "Španělština"
   },
   "blocks": {
     "wholeCategory": "Celá kategorie {name}"
@@ -29,6 +30,19 @@
     "webreplConnectTitle": "Připojit nebo odpojit zařízení pomocí WebREPL"
   },
   "dialogs": {
+    "usbReplUnconfirmedTitle": "Chyba komunikace s MicroPythonem",
+    "usbReplUnconfirmedBody": "Stiskněte RESET na desce a zkuste to znovu.\nESP IDE vyžaduje nainstalovaný MicroPython firmware v procesoru.",
+    "usbReplInstallFirmware": "Instalovat MicroPython",
+    "replChooseAnotherDevice": "Zvolit jiné zařízení pro připojení",
+    "runConnectTitle": "Připojte zařízení",
+    "runConnectBodyBoth": "Vyberte komunikační rozhraní s procesorem.",
+    "runConnectBodyUsb": "Připojte procesor přes USB.",
+    "runConnectBodyBle": "Připojte procesor přes Bluetooth.",
+    "runConnectBodyOther": "Připojte zařízení pomocí nabídky připojení.",
+    "runConnectUsb": "USB",
+    "runConnectBle": "Bluetooth",
+    "usbNoPortTitle": "Nenašli jste zařízení?",
+    "usbNoPortBody": "Pokud v zařízení ještě není MicroPython, můžete ho nainstalovat.",
     "saveTitle": "Uložit soubor do PC",
     "saveButton": "Uložit",
     "saveToEspTitle": "Uložit projekt do ESP",
@@ -133,6 +147,56 @@
     "invalidExtensionTitle": "Neplatné rozšíření",
     "invalidExtensionBody": "Soubor musí obsahovat značku <!toolbox!>.",
     "webreplErrorTitle": "Chyba WebREPL připojení."
+  },
+  "importDiagnostics": {
+    "projectTitle": "Projekt se nepodařilo načíst",
+    "addonTitle": "Doplněk se nepodařilo načíst",
+    "fileTitle": "Soubor se nepodařilo otevřít",
+    "fileLabel": "Soubor: {name}",
+    "addonsLabel": "Zapnuté doplňky: {names}",
+    "problemLabel": "Co je špatně:",
+    "fixLabel": "Jak to opravit:",
+    "locationLine": "Místo chyby: řádek {line}",
+    "locationLineColumn": "Místo chyby: řádek {line}, sloupec {column}",
+    "technicalDetail": "Technický detail: {detail}",
+    "projectEmptyProblem": "Soubor je prázdný, takže v něm nejsou žádné bloky.",
+    "projectEmptyFix": "Otevři platný projekt uložený z ESP IDE jako soubor BLK nebo XML.",
+    "projectIsAddonProblem": "Tento soubor vypadá jako doplněk NEWBLK, ne jako Blockly projekt.",
+    "projectIsAddonFix": "Načti ho přes Správce doplňků nebo ho přetáhni do ESP IDE jako soubor .newblk.",
+    "projectRootProblem": "Soubor neobsahuje hlavní značku <xml> Blockly projektu.",
+    "projectRootFix": "Zkontroluj, zda soubor opravdu obsahuje projekt z ESP IDE a nebyl jen přejmenován na .blk nebo .xml.",
+    "projectPayloadProblem": "Data doplňků uložená uvnitř projektu jsou neúplná nebo poškozená.",
+    "projectPayloadFix": "Otevři původní projekt a ulož ho znovu. Pokud jsi soubor upravoval ručně, oprav dvojici značek ESPIDE_EXTENSIONS_BEGIN a ESPIDE_EXTENSIONS_END.",
+    "projectAddonProblem": "Jeden z doplňků potřebných pro projekt je chybný a jeho bloky proto nejdou vytvořit.",
+    "projectAddonFix": "Získej opravenou verzi doplňku .newblk, nainstaluj ji ve Správci doplňků a potom projekt načti znovu.",
+    "projectUnknownBlockProblem": "Projekt obsahuje neznámý blok typu „{type}“. Nejspíš chybí jeho doplněk.",
+    "projectUnknownBlockFix": "Nainstaluj potřebný soubor .newblk ve Správci doplňků a potom projekt načti znovu.",
+    "projectXmlProblem": "XML projektu je poškozené nebo neúplné.",
+    "projectXmlFix": "Nejjednodušší je projekt znovu vyexportovat z ESP IDE. Při ruční opravě zkontroluj neuzavřené značky a znaky <, > a &.",
+    "projectGenericProblem": "ESP IDE soubor přečetlo, ale nedokázalo z něj vytvořit bloky.",
+    "projectGenericFix": "Zkus projekt znovu uložit v ESP IDE. Pokud používá vlastní bloky, nejdřív nainstaluj jejich doplněk.",
+    "addonExtensionProblem": "Správce doplňků přijímá jen soubory s příponou .newblk.",
+    "addonExtensionFix": "Vyber správný soubor doplňku. Pouhé přejmenování jiného souboru jeho obsah neopraví.",
+    "addonEmptyProblem": "Soubor doplňku je prázdný.",
+    "addonEmptyFix": "Doplň do něj definice bloků a toolbox, nebo stáhni doplněk znovu.",
+    "addonDelimiterMissingProblem": "V doplňku chybí oddělovač <!toolbox!> mezi JavaScriptem a toolboxem.",
+    "addonDelimiterMissingFix": "Vlož přesně jeden řádek <!toolbox!> mezi JavaScriptovou část a XML toolboxu.",
+    "addonDelimiterMultipleProblem": "Doplněk obsahuje oddělovač <!toolbox!> více než jednou.",
+    "addonDelimiterMultipleFix": "Ponech přesně jeden oddělovač <!toolbox!>. Před ním má být JavaScript a za ním XML toolboxu.",
+    "addonMetadataProblem": "Úvodní metadata doplňku nejsou platný JSON.",
+    "addonMetadataFix": "Zkontroluj uvozovky, čárky a závorky v úvodním komentáři s metadaty.",
+    "addonScriptProblem": "JavaScriptová část doplňku obsahuje chybu zápisu.",
+    "addonScriptFix": "Oprav uvedenou chybu před <!toolbox!>; nejčastěji chybí závorka, čárka nebo uvozovka.",
+    "addonRuntimeProblem": "JavaScript doplňku se při spuštění zastavil.",
+    "addonRuntimeFix": "Zkontroluj názvy bloků, Blockly definice a generátory před <!toolbox!>. Vadný doplněk můžeš ve správci vypnout nebo odstranit.",
+    "addonToolboxProblem": "XML toolboxu doplňku je neplatné nebo odkazuje na chybný blok.",
+    "addonToolboxFix": "Zkontroluj část za <!toolbox!>: uzavření XML značek a hodnoty type u bloků.",
+    "addonGenericProblem": "Strukturu doplňku se nepodařilo zpracovat.",
+    "addonGenericFix": "Zkontroluj formát NEWBLK: JavaScript, jeden oddělovač <!toolbox!> a XML toolboxu.",
+    "fileUnsupportedProblem": "Tento typ souboru ESP IDE neumí otevřít přetažením.",
+    "fileUnsupportedFix": "Použij BLK nebo XML pro blokový projekt, NEWBLK pro doplněk a běžný textový soubor pro textový editor.",
+    "fileReadProblem": "Obsah souboru se nepodařilo přečíst.",
+    "fileReadFix": "Zkontroluj, zda soubor není poškozený nebo uzamčený, a zkus ho otevřít znovu."
   },
   "fileManager": {
     "title": "Správce souborů",
@@ -289,6 +353,7 @@
     "extensions": "Správce doplňků",
     "blocksDisplay": "Zobrazení bloků",
     "screenshot": "Snímek workspace",
+    "welcome": "Uvítací nabídka",
     "processor": "Procesor",
     "connectUSB": "Připojení USB",
     "disconnectUSB": "Odpojit USB",
@@ -355,6 +420,7 @@
       "noPortSelected": "Chyba pripojeni: Nebyl vybran zadny port.",
       "openFailed": "Chyba pripojeni: Zvoleny seriovy port nelze otevrit.",
       "connectError": "Chyba pripojeni: {error}",
+      "replNotConfirmed": "Nepodařilo se potvrdit MicroPython REPL.",
       "disconnected": "Zarizeni odpojeno.",
       "disconnectError": "Chyba odpojeni: {error}",
       "notConnected": "Zarizeni není pripojeno.",
@@ -435,6 +501,24 @@
     "comingSoon": "Příklady se připravují",
     "loading": "Načítám příklad…",
     "loadError": "Příklad se nepodařilo načíst. Aktuální projekt zůstal beze změny."
+  },
+  "welcome": {
+    "title": "Vítejte v ESP IDE",
+    "intro": "Vyberte si, jak chcete začít.",
+    "simulatorNote": "Nepotřebujete žádný procesor ani vývojovou desku. Oba příklady používají vestavěný interaktivní simulátor. K ovládání lze použít klávesnice počítače, myš nebo dotyk. Obraz se  vykresluje na virtuálním OLED.",
+    "close": "Zavřít uvítací okno",
+    "basic": {
+      "title": "První projekt: Blikání LED",
+      "description": "Jednoduchý blikač pro vyzkoušení ESP IDE. Vyzkoušejte, jak se spojují bloky a nahrává se program."
+    },
+    "advanced": {
+      "title": "Prozkoumat větší projekt",
+      "description": "Otevřete hotový interaktivní projekt a podívejte se, jak ESP IDE spojuje bloky, proměnné, logiku a grafiku."
+    },
+    "empty": {
+      "title": "Začít od začátku",
+      "description": "Otevřete prázdný editor bez načtení příkladu. Nejlepší volba, pokud už víte, co chcete vytvořit."
+    }
   },
   "share": {
     "savingTitle": "Sdílení projektu",

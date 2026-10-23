@@ -205,6 +205,42 @@ async function run() {
   assert.equal(new URL(result.frameUrl).pathname, '/simulator_lite/index.html');
   assert.match(result.raw, /ELECTRON_SMOKE_OK/);
 
+  // Reproduce an empty USB chooser without selecting or opening physical hardware.
+  let usbChoices = 0;
+  const cancelUsb = (event, _ports, _contents, callback) => {
+    event.preventDefault();
+    usbChoices++;
+    callback('');
+  };
+  firstWindow.webContents.session.on('select-serial-port', cancelUsb);
+  await firstWindow.webContents.executeJavaScript('connectButton.click()', true);
+  const usbOffer = await firstWindow.webContents.executeJavaScript(`(async () => {
+    for (let i = 0; i < 100; i++) {
+      const popup = Swal.getPopup();
+      if (popup?.classList.contains('repl-diagnostic-popup')) {
+        const title = Swal.getTitle().textContent;
+        if (title !== t('dialogs.usbNoPortTitle')) throw new Error('Unexpected USB offer');
+        Swal.clickConfirm();
+        for (let j = 0; j < 100; j++) {
+          const overlay = document.getElementById('fw_install_overlay');
+          if (overlay.style.display === 'block') {
+            const installerUrl = document.getElementById('fw_install_frame').src;
+            closeInstallModal();
+            return { title, installerUrl };
+          }
+          await new Promise(r => setTimeout(r, 50));
+        }
+        throw new Error('Firmware installer did not open');
+      }
+      await new Promise(r => setTimeout(r, 50));
+    }
+    throw new Error('Empty USB chooser did not offer firmware');
+  })()`);
+  firstWindow.webContents.session.removeListener('select-serial-port', cancelUsb);
+  assert.equal(usbChoices, 1);
+  assert.match(usbOffer.installerUrl, /^https:\/\/www\.espide\.eu\/en\/instalace_new\//);
+  result.usbFirmwareOffer = usbOffer;
+
   await firstWindow.webContents.executeJavaScript(`(() => {
     const settings = JSON.parse(localStorage.getItem('userSettings') || '{}');
     settings.language = 'cs';

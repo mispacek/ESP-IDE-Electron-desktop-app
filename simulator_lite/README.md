@@ -75,10 +75,12 @@ Vendored Emscripten build obsahuje pouze MEMFS, nikoli IDBFS. Simulator proto
 po načtení distribučního základu aplikuje binární uživatelský overlay z
 IndexedDB ještě před `boot.py` a `main.py`. Změny vytvořené přes strukturované
 `write-file` RPC i Python `open()` se snapshotují po dokončení VM operace a při
-kooperativních poll bodech. Při prvním výběru targetu `Simulator` po novém
-načtení stránky ESP IDE se overlay jednou smaže, takže `boot.py`, `main.py` a
-knihovny začnou z distribučního stavu. Uvnitř stejné relace stránky se overlay
-zachovává mezi běhy, restartem Workeru i přepnutím targetu.
+kooperativních poll bodech. Overlay se zachovává mezi načteními stránky, běhy,
+restartem Workeru i přepnutím targetu. Záznam nese také verzi distribučního
+základu a seznam jeho cest. Při změně `APP_VERSION` se distribuční soubory
+jednorázově znovu načtou, jejich nové verze dostanou přednost a vlastní soubory
+uživatele zůstanou zachované. Uživatelsky upravený distribuční soubor se před
+nahrazením uloží pod `/.simulator-backup/<stará-verze>/`.
 `factoryResetFilesystem()` umí stejný reset vyvolat ručně a restartuje runtime
 s původními soubory z `filesystem/`. V ESP IDE je tato operace dostupná jako
 potvrzovaná položka `Tovární reset FS` v nabídce panelu. Napojení stávajícího
@@ -91,9 +93,12 @@ Před každým spuštěním programu z ESP IDE se vytvoří nový iframe, Worker
 `SharedArrayBuffer`, počká se na nové `ready` a teprve potom se nahrají projektové
 soubory. Staré a nové RPC rámce jsou oddělené session ID, takže opožděná odpověď
 z ukončeného runtime nemůže dokončit požadavek nové instance. Všechny vlastní
-moduly odvozují cache token z jediného `APP_VERSION` hostitelského ESP IDE;
-standalone Apache navíc vyžaduje revalidaci měnitelných zdrojů. V názvech
-jednotlivých JavaScriptů se proto ručně neopakuje build verze.
+moduly, stylesheet, Worker, runtime Python i soubory z `filesystem/` odvozují
+cache token z jediného `APP_VERSION` hostitelského ESP IDE. Při prvním startu
+nové verze se distribuční soubory načtou v režimu `reload` a uloží do HTTP
+cache; další start stejné verze znovu používá cache. Standalone Apache navíc
+vyžaduje revalidaci měnitelných zdrojů. V názvech jednotlivých JavaScriptů se
+proto ručně neopakuje build verze.
 
 ESP IDE adaptér posílá Ctrl+A/Ctrl+B a raw příkazy do skutečného znakového
 REPL procesoru ve WASM; `enterRawREPL()`, `execRawCommand()` a

@@ -35,6 +35,7 @@ const HTTP_CONTROL_SLOTS = 4;
 const HTTP_CONTROL_BYTES = Int32Array.BYTES_PER_ELEMENT * HTTP_CONTROL_SLOTS;
 const HTTP_MAX_RESPONSE_BYTES = 1024 * 1024;
 const PROTOCOL_VERSION = 1;
+const DISTRIBUTION_VERSION = MODULE_VERSION || 'standalone';
 const INTERRUPT_SLOT = 0;
 const DIGITAL_BASE = 1;
 const ADC_BASE = 65;
@@ -116,6 +117,8 @@ export class SimulatorLiteController {
       ? options.indexedDB
       : globalThis.indexedDB;
     this.filesystemOverlay = emptyOverlay();
+    this.filesystemBaseVersion = null;
+    this.filesystemDistributionPaths = [];
     this.filesystemStore = options.filesystemStore || new IndexedDbOverlayStore({
       indexedDB,
       key: options.persistenceKey || 'default',
@@ -315,21 +318,32 @@ export class SimulatorLiteController {
         await this.filesystemStore.clear();
         this.options.factoryResetOnBoot = false;
       }
-      this.filesystemOverlay = normaliseOverlay(await this.filesystemStore.load());
+      const stored = await this.filesystemStore.load();
+      this.filesystemOverlay = normaliseOverlay(stored.overlay);
+      this.filesystemBaseVersion = stored.baseVersion;
+      this.filesystemDistributionPaths = stored.distributionPaths;
     } catch (error) {
       this.filesystemOverlay = emptyOverlay();
       this._writeConsole(`FS persistence: ${error?.message || error}\n`, 'stderr');
     }
   }
 
-  _saveFilesystemOverlay(value) {
+  _saveFilesystemOverlay(value, {
+    baseVersion = DISTRIBUTION_VERSION,
+    distributionPaths = this.filesystemDistributionPaths,
+  } = {}) {
     try {
       this.filesystemOverlay = normaliseOverlay(value);
     } catch (error) {
       this._writeConsole(`FS overlay: ${error?.message || error}\n`, 'stderr');
       return;
     }
-    this.filesystemSave = this.filesystemStore.save(this.filesystemOverlay).catch((error) => {
+    this.filesystemBaseVersion = baseVersion;
+    this.filesystemDistributionPaths = [...distributionPaths];
+    this.filesystemSave = this.filesystemStore.save(this.filesystemOverlay, {
+      baseVersion,
+      distributionPaths: this.filesystemDistributionPaths,
+    }).catch((error) => {
       this._writeConsole(`FS persistence: ${error?.message || error}\n`, 'stderr');
       this._emit({ type: 'persistence-error', text: error?.message || String(error) });
     });
@@ -379,8 +393,11 @@ export class SimulatorLiteController {
           signals: this.signals.buffer,
           httpBuffer,
           fsBase: asUrl(this.options.fsBase, DEFAULT_FS_BASE),
-          cacheVersion: MODULE_VERSION,
+          cacheVersion: DISTRIBUTION_VERSION,
+          refreshDistribution: this.filesystemBaseVersion !== DISTRIBUTION_VERSION,
           filesystemOverlay: persisted.overlay,
+          filesystemBaseVersion: this.filesystemBaseVersion,
+          filesystemDistributionPaths: this.filesystemDistributionPaths,
           filesystemPersistence: this.filesystemStore.available ? 'indexeddb-overlay' : 'memory-overlay',
           hardware: this.config.components,
         }, persisted.transfer);
@@ -427,10 +444,16 @@ export class SimulatorLiteController {
       return;
     }
     if (message.type === 'filesystem-overlay') {
-      this._saveFilesystemOverlay(message.overlay);
+      this._saveFilesystemOverlay(message.overlay, {
+        baseVersion: message.baseVersion,
+        distributionPaths: message.distributionPaths,
+      });
       return;
     }
     if (message.type === 'persistence-error') {
+      this._writeConsole(`FS persistence: ${message.text}\n`, 'stderr');
+    }
+    if (message.type === 'persistence-warning') {
       this._writeConsole(`FS persistence: ${message.text}\n`, 'stderr');
     }
     if (message.type === 'stdout') this._writeConsole(message.text, 'stdout');

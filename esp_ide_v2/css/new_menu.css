@@ -576,6 +576,139 @@ body.nm-active #modeSwitch {
   display: inline-flex !important;
 }
 
+/* First-run welcome dialog. SweetAlert supplies the existing modal behavior;
+   these rules only arrange its three choices with the shared IDE theme tokens. */
+#swal-root .swal2-popup.nm-welcome-popup {
+  width: min(900px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 0 0 18px;
+  border-radius: 10px;
+  background: var(--dialog-bg);
+  color: var(--ui-text);
+  box-shadow: 0 16px 40px var(--ui-shadow);
+}
+
+#swal-root .nm-welcome-popup .swal2-title {
+  padding: 22px 28px 0;
+  color: var(--ui-text);
+  font-size: 24px;
+}
+
+#swal-root .nm-welcome-popup .swal2-close {
+  color: var(--ui-text-muted);
+  opacity: 0.65;
+}
+
+#swal-root .nm-welcome-popup .swal2-close:hover {
+  background: var(--ui-hover);
+  color: var(--ui-text-muted);
+  opacity: 0.9;
+}
+
+#swal-root .nm-welcome-popup .swal2-close:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 0px var(--ui-border);
+  color: var(--ui-text-muted);
+  opacity: 0.75;
+}
+
+#swal-root .swal2-html-container.nm-welcome-html {
+  max-height: calc(100vh - 110px);
+  margin: 12px 20px 0;
+  overflow: auto;
+  color: var(--ui-text);
+  text-align: left;
+}
+
+.nm-welcome-content {
+  display: grid;
+  gap: 14px;
+}
+
+.nm-welcome-intro,
+.nm-welcome-simulator-note {
+  margin: 0;
+  color: var(--ui-text-muted);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.nm-welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nm-welcome-choice {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.nm-welcome-choice:hover,
+.nm-welcome-choice:focus-visible {
+  border-color: var(--ui-accent);
+  background: var(--ui-hover);
+  box-shadow: 0 4px 14px var(--ui-shadow);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.nm-welcome-choice:active {
+  transform: translateY(0);
+}
+
+.nm-welcome-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ui-border-soft);
+  background: var(--ui-bg-soft);
+}
+
+.nm-welcome-preview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nm-welcome-copy {
+  display: grid;
+  gap: 7px;
+  padding: 13px 14px 15px;
+}
+
+.nm-welcome-choice-title {
+  color: var(--ui-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.nm-welcome-choice-description {
+  color: var(--ui-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.nm-welcome-simulator-note {
+  padding: 10px 12px;
+  border: 1px solid var(--ui-border-soft);
+  border-radius: 7px;
+  background: var(--ui-bg-soft);
+  color: var(--ui-text);
+  font-size: 14px;
+}
+
 /* Hide legacy topbar pieces while new menu is active. */
 body.nm-active #topbar_img,
 body.nm-active map[name="icon_map"],
@@ -619,5 +752,32 @@ body.nm-active #more_menu {
 
   .nm-dropdown {
     min-width: 160px;
+  }
+
+  #swal-root .swal2-popup.nm-welcome-popup {
+    width: min(580px, calc(100vw - 16px));
+  }
+
+  #swal-root .swal2-html-container.nm-welcome-html {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .nm-welcome-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .nm-welcome-choice {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+  }
+
+  .nm-welcome-preview {
+    height: 100%;
+    min-height: 96px;
+    aspect-ratio: auto;
+    border-right: 1px solid var(--ui-border-soft);
+    border-bottom: 0;
   }
 }

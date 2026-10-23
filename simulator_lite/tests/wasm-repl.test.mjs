@@ -145,17 +145,28 @@ mp.registerJsModule('simhw', {
   ),
 });
 const machineSource = await readFile(new URL('../runtime/machine.py', import.meta.url), 'utf8');
+const compatSource = await readFile(new URL('../runtime/wasm-compat.py', import.meta.url), 'utf8');
 const networkSource = await readFile(new URL('../runtime/network.py', import.meta.url), 'utf8');
 const ntptimeSource = await readFile(new URL('../runtime/ntptime.py', import.meta.url), 'utf8');
 const dhtSource = await readFile(new URL('../runtime/dht.py', import.meta.url), 'utf8');
 const urequestsSource = await readFile(new URL('../runtime/urequests.py', import.meta.url), 'utf8');
 const oledSource = await readFile(new URL('../filesystem/oled.py', import.meta.url), 'utf8');
+const bootSource = await readFile(new URL('../filesystem/boot.py', import.meta.url), 'utf8');
 mp.FS.writeFile('/lib/machine.py', new TextEncoder().encode(machineSource));
+mp.FS.writeFile('/lib/_simulator_wasm_compat.py', new TextEncoder().encode(compatSource));
 mp.FS.writeFile('/lib/network.py', new TextEncoder().encode(networkSource));
 mp.FS.writeFile('/lib/ntptime.py', new TextEncoder().encode(ntptimeSource));
 mp.FS.writeFile('/lib/dht.py', new TextEncoder().encode(dhtSource));
 mp.FS.writeFile('/lib/urequests.py', new TextEncoder().encode(urequestsSource));
 mp.FS.writeFile('/lib/oled.py', new TextEncoder().encode(oledSource));
+mp.FS.writeFile('/boot.py', new TextEncoder().encode(bootSource));
+mp.runPython("import sys; sys.path.insert(0, '/lib'); import machine; import _simulator_wasm_compat");
+mp.runPython(bootSource);
+takeOutput();
+mp.runPython('info()');
+const infoOutput = takeOutput();
+assert.match(infoOutput, /Obsazena\s+RAM/);
+assert.match(infoOutput, /Obsazena\s+Flash/);
 mp.runPython(`
 import framebuf
 import time

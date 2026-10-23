@@ -40,7 +40,7 @@
     // Jedine misto, kde se rucne meni verze aplikace. Service worker ji
     // prevezme z vlastni registracni URL (?v=...), takze se nemuze rozjet
     // verze HTML, assetu a nazvu offline cache.
-    const APP_VERSION = "2026-09-01-v2.1.0_beta";
+    const APP_VERSION = "2026-10-22-v2.1.34";
     // The install wait mirrors sw.js precache; startup keeps five seconds for activation.
     const SW_INSTALL_TIMEOUT_MS = 45000;
     const SW_STARTUP_TIMEOUT_MS = 50000;
@@ -83,6 +83,67 @@
       document.write('<script src="' + withAppVersion(src) + '"' + (attrs ? ' ' + attrs : '') + '><\/script>');
     }
 
+    // STARTUP_METRICS_BEGIN
+    // Observe the existing startup flow; do not add cache probes or network requests.
+    const startupMetrics = (() => {
+      const reloadKey = 'espide-startup-update';
+      const pageStart = performance.timeOrigin || (Date.now() - performance.now());
+      let startedAt = pageStart;
+      let type = 'unknown';
+      let swMs = 0;
+      let swStartedAt = null;
+      let swStatus = 'not_used';
+      let summary = null;
+      try {
+        const previous = JSON.parse(sessionStorage.getItem(reloadKey) || 'null');
+        sessionStorage.removeItem(reloadKey);
+        // Carry only our immediate update reload, never a later visit or another app/version.
+        const navigation = performance.getEntriesByType?.('navigation')?.[0];
+        if (navigation?.type === 'reload' && previous?.version === APP_VERSION &&
+            previous.path === getAppBasePath() && Number.isFinite(previous.startedAt) &&
+            previous.startedAt > 0 && previous.startedAt <= pageStart &&
+            Number.isFinite(previous.swMs) && previous.swMs >= 0 &&
+            Number.isFinite(previous.savedAt) && Date.now() >= previous.savedAt &&
+            Date.now() - previous.savedAt < 120000) {
+          startedAt = previous.startedAt;
+          swMs = previous.swMs;
+          type = 'update';
+        }
+      } catch (_) {} // Blocked storage must never affect editor startup.
+      const elapsedSw = () => swStartedAt === null ? 0 : Math.max(0, performance.now() - swStartedAt);
+      return {
+        setType(value) { if (type !== 'update') type = value; },
+        beginSw() { swStartedAt = performance.now(); swStatus = 'pending'; },
+        endSw(ok) {
+          swMs += elapsedSw();
+          swStartedAt = null;
+          swStatus = ok ? 'ready' : 'fallback';
+        },
+        beforeReload(version = APP_VERSION) {
+          try {
+            sessionStorage.setItem(reloadKey, JSON.stringify({
+              version, path: getAppBasePath(), startedAt,
+              swMs: swMs + elapsedSw(), savedAt: Date.now()
+            }));
+          } catch (_) {}
+        },
+        finish() {
+          if (!summary) {
+            summary = {
+              startup_type: type,
+              startup_total_ms: Math.max(0, Math.round(pageStart + performance.now() - startedAt)),
+              startup_sw_ms: Math.round(swMs + elapsedSw()),
+              startup_sw_status: swStatus
+            };
+            // Also discard a continuation if a requested reload was cancelled.
+            try { sessionStorage.removeItem(reloadKey); } catch (_) {}
+          }
+          return summary;
+        }
+      };
+    })();
+    // STARTUP_METRICS_END
+
     /*
      * Blockly 6 validates stock block tooltips as soon as the page finishes
      * loading. Load the initially selected Blockly locale before block
@@ -102,10 +163,13 @@
           candidate = saved.language || "";
         } catch (_) {}
       }
-      if (!candidate) candidate = navigator.language || navigator.userLanguage || "en";
+      // A first-time visitor always starts in English. Browser locale must not
+      // override the explicit URL parameter or a previously saved preference.
+      if (!candidate) candidate = "en";
       const lowered = String(candidate).toLowerCase();
       if (lowered.startsWith("cs") || lowered.startsWith("cz")) return "cs";
       if (lowered.startsWith("de")) return "de";
+      if (lowered.startsWith("es")) return "es";
       return "en";
     }
     window.ESPIDE_BOOTSTRAP_BLOCKLY_LANGUAGE = detectBootstrapBlocklyLanguage();
@@ -191,21 +255,150 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
 
-  <!-- Google Analytics is disabled only in the Electron desktop application. -->
+  <!-- Lightweight product telemetry. Disabled in Electron and after an explicit analytics opt-out. -->
   <script>
     (() => {
+      const GA_ID = 'G-N9Q5VE157X';
       const isElectron = window.espideEnvironment?.runtime === 'electron';
-      if (isElectron) return;
+      let analyticsOptOut = false;
+      try {
+        const consent = JSON.parse(localStorage.getItem('cookieConsent') || '{}');
+        analyticsOptOut = consent && consent.analytics === false;
+      } catch (_) {}
+
+      if (isElectron || analyticsOptOut) {
+        window['ga-disable-' + GA_ID] = true;
+        return;
+      }
 
       window.dataLayer = window.dataLayer || [];
-      // Send a Google Analytics event.
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
-      window.gtag('config', 'G-N9Q5VE157X');
+      window.gtag('config', GA_ID, { anonymize_ip: true });
+
+      const telemetryState = {
+        editorReady: false,
+        firstEditTracked: false,
+        firstRunTracked: false,
+        activationTracked: false,
+        programmaticEditDepth: 0,
+        projectType: 'empty',
+        exampleId: ''
+      };
+      const debugMode = new URLSearchParams(window.location.search).get('ga_debug') === '1';
+      const allowedEvents = new Set([
+        'editor_ready', 'first_edit', 'activated', 'mode_switch', 'project_open', 'example_open',
+        'run_attempt', 'run_success', 'run_error', 'device_connect_attempt',
+        'device_connect_success', 'project_save', 'welcome_choice',
+        'run_connect_prompt', 'run_connect_choice', 'first_run_success',
+        'device_connect_cancel', 'device_connect_error', 'repl_diagnostic_shown', 'repl_diagnostic_choice'
+      ]);
+      const allowedProperties = new Set([
+        'app_version', 'editor_mode', 'project_type', 'ready_time_ms', 'ready_speed', 'example_id',
+        'from_editor_mode', 'to_editor_mode', 'target', 'transport', 'error_category',
+        'stage', 'destination', 'debug_mode', 'choice',
+        'startup_type', 'startup_total_ms', 'startup_sw_ms', 'startup_sw_status',
+        'telemetry_source', 'telemetry_schema', 'edited_before_run'
+      ]);
+
+      function safeString(value) {
+        return String(value == null ? '' : value).slice(0, 100);
+      }
+
+      function currentEditorMode() {
+        try {
+          return (typeof projectMode !== 'undefined' && projectMode === 'text') ? 'python' : 'blockly';
+        } catch (_) {
+          return 'blockly';
+        }
+      }
+
+      function sanitizeProperties(properties) {
+        const sanitized = {};
+        Object.entries(properties || {}).forEach(([key, value]) => {
+          if (!allowedProperties.has(key)) return;
+          if (typeof value === 'string') sanitized[key] = safeString(value);
+          else if (typeof value === 'number' && Number.isFinite(value)) sanitized[key] = value;
+          else if (typeof value === 'boolean') sanitized[key] = value;
+        });
+        return sanitized;
+      }
+
+      // Capture once for asynchronous operations; later edits/disconnects must not change attribution.
+      function captureContext() {
+        return {
+          telemetry_source: 'espide_web',
+          telemetry_schema: 2,
+          app_version: APP_VERSION,
+          editor_mode: currentEditorMode(),
+          project_type: telemetryState.projectType,
+          example_id: telemetryState.exampleId
+        };
+      }
+
+      function track(eventName, properties) {
+        if (!allowedEvents.has(eventName) || typeof window.gtag !== 'function') return false;
+        const params = sanitizeProperties({
+          ...captureContext(),
+          ...(properties || {})
+        });
+        if (debugMode) params.debug_mode = true;
+        window.gtag('event', eventName, params);
+        return true;
+      }
+
+      window.ESPIDE_TELEMETRY = {
+        track,
+        captureContext,
+        markEditorReady(startupProperties = {}) {
+          if (telemetryState.editorReady) return;
+          telemetryState.editorReady = true;
+          const readyTime = Math.round(performance.now());
+          const readySpeed = readyTime > 8000 ? 'over_8s' : (readyTime > 3000 ? '3_to_8s' : 'under_3s');
+          track('editor_ready', { ...startupProperties, ready_time_ms: readyTime, ready_speed: readySpeed });
+        },
+        markFirstEdit(mode) {
+          if (!telemetryState.editorReady || telemetryState.firstEditTracked || telemetryState.programmaticEditDepth > 0) return;
+          telemetryState.firstEditTracked = true;
+          track('first_edit', { editor_mode: mode === 'python' ? 'python' : 'blockly' });
+        },
+        markRunSuccess(properties) {
+          track('run_success', properties);
+          // First successful submission in this page, including an unchanged example.
+          if (!telemetryState.firstRunTracked) {
+            telemetryState.firstRunTracked = true;
+            track('first_run_success', { ...properties, edited_before_run: telemetryState.firstEditTracked });
+          }
+          // Keep the old definition for historical reports; do not silently redefine activated.
+          if (!telemetryState.firstEditTracked || telemetryState.activationTracked) return;
+          telemetryState.activationTracked = true;
+          track('activated', properties);
+        },
+        modeSwitched(fromMode, toMode) {
+          if (!telemetryState.editorReady || telemetryState.programmaticEditDepth > 0 || fromMode === toMode) return;
+          track('mode_switch', {
+            from_editor_mode: fromMode === 'text' ? 'python' : 'blockly',
+            to_editor_mode: toMode === 'text' ? 'python' : 'blockly'
+          });
+        },
+        beginProgrammaticEdit() {
+          telemetryState.programmaticEditDepth += 1;
+        },
+        endProgrammaticEdit() {
+          telemetryState.programmaticEditDepth = Math.max(0, telemetryState.programmaticEditDepth - 1);
+        },
+        projectOpened(type, publicExampleId) {
+          const allowedTypes = ['empty', 'example', 'user', 'shared'];
+          telemetryState.projectType = allowedTypes.includes(type) ? type : 'user';
+          telemetryState.exampleId = telemetryState.projectType === 'example' ? safeString(publicExampleId) : '';
+          track('project_open', telemetryState.exampleId ? { example_id: telemetryState.exampleId } : {});
+          if (telemetryState.exampleId) track('example_open', { example_id: telemetryState.exampleId });
+        }
+      };
 
       const script = document.createElement('script');
       script.async = true;
-      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-N9Q5VE157X';
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
       document.head.appendChild(script);
     })();
   </script>
@@ -431,6 +624,34 @@
     // It loads JSON packs and updates HTML elements that use data-i18n* attributes.
     // It also loads Blockly language files and stores the choice.
     const I18N_DEFAULT = "en";
+    // Startup-critical strings must be available before the asynchronous JSON
+    // language pack arrives. Keep these values in sync with i18n/{cs,en,de,es}.json.
+    const I18N_INLINE_FALLBACKS = {
+      cs: {
+        "loading.startup": "Načítání...",
+        "loading.updating": "Probíhá aktualizace prostředí na novější verzi...",
+        "loading.updatingProgress": "Probíhá aktualizace prostředí... {percent} %",
+        "share.loadTitle": "Načíst sdílený projekt"
+      },
+      en: {
+        "loading.startup": "Loading...",
+        "loading.updating": "Updating the environment to a newer version...",
+        "loading.updatingProgress": "Updating the environment... {percent}%",
+        "share.loadTitle": "Load shared project"
+      },
+      de: {
+        "loading.startup": "Wird geladen...",
+        "loading.updating": "Umgebung wird auf eine neuere Version aktualisiert...",
+        "loading.updatingProgress": "Umgebung wird aktualisiert... {percent} %",
+        "share.loadTitle": "Geteiltes Projekt laden"
+      },
+      es: {
+        "loading.startup": "Cargando...",
+        "loading.updating": "Actualizando el entorno a una versión más reciente...",
+        "loading.updatingProgress": "Actualizando el entorno... {percent}%",
+        "share.loadTitle": "Cargar proyecto compartido"
+      }
+    };
     // JSON pack path, relative to index.html.
     const I18N_URL_TEMPLATE = "i18n/{lang}.json";
 
@@ -449,13 +670,14 @@
     let languageChangeQueue = Promise.resolve();
     let pendingBlocklyLocaleRefresh = false;
 
-    // Normalize input like "cs-CZ", "en-US", or "de-DE" to a supported language.
+    // Normalize regional variants (for example es-ES or es-MX) to a bundled language.
     function normalizeLanguage(lang) {
       if (!lang) return I18N_DEFAULT;
       const lowered = String(lang).toLowerCase();
       if (lowered.startsWith("cs") || lowered.startsWith("cz")) return "cs";
       if (lowered.startsWith("en")) return "en";
       if (lowered.startsWith("de")) return "de";
+      if (lowered.startsWith("es")) return "es";
       return I18N_DEFAULT;
     }
 
@@ -816,7 +1038,7 @@
       return translated;
     }
 
-    function applyToolboxXml(xmlText) {
+    function applyToolboxXml(xmlText, options = {}) {
       if (!xmlText) {
         document.documentElement.classList.remove("addon-exclusive-toolbox-mode");
         return;
@@ -838,6 +1060,7 @@
         if (window.ESPIDE_AI) window.ESPIDE_AI.notifyToolboxChanged("toolbox_xml_applied");
       } catch (e) {
         console.warn("Blockly toolbox refresh failed:", e);
+        if (options.rethrow) throw e;
       }
     }
 
@@ -1123,6 +1346,8 @@
     window.setAutoStartProgramBlocksEnabled = setAutoStartProgramBlocksEnabled;
     window.getBlocklyBackupMode = getBlocklyBackupMode;
     window.setBlocklyBackupMode = setBlocklyBackupMode;
+    window.insertStarterProgramBlocks = insertStarterProgramBlocks;
+    window.updateEditorFromBlocklyWorkspace = updateEditorFromBlocklyWorkspace;
 
     function readToolboxIconSetting() {
       try {
@@ -1367,9 +1592,9 @@
       }
     }
 
-    // Pick the best language from URL, saved settings, or browser settings.
+    // Pick the language from the URL or saved settings; first-time visitors use English.
     function detectLanguage() {
-      return normalizeLanguage(getLanguageParam() || getStoredLanguage() || navigator.language || navigator.userLanguage);
+      return normalizeLanguage(getLanguageParam() || getStoredLanguage() || I18N_DEFAULT);
     }
 
     // Read a deep value like "menu.saveFile" from an object.
@@ -1397,7 +1622,12 @@
     // Get a translated string and apply variables if needed.
     function t(key, vars) {
       const value = getValueByPath(activeLanguagePack, key);
-      const resolved = (typeof value === "string") ? value : key;
+      const fallbackLanguage = normalizeLanguage(currentLanguage || I18N_DEFAULT);
+      const fallbackPack = I18N_INLINE_FALLBACKS[fallbackLanguage] || I18N_INLINE_FALLBACKS[I18N_DEFAULT];
+      const fallbackValue = fallbackPack[key];
+      const resolved = (typeof value === "string")
+        ? value
+        : ((typeof fallbackValue === "string") ? fallbackValue : key);
       return formatMessage(String(resolved), vars);
     }
 
@@ -1702,29 +1932,7 @@
       try {
         msg = t(key, vars);
       } catch (_) {}
-      if (!msg || msg === key) {
-        let loadingLanguage = I18N_DEFAULT;
-        try { loadingLanguage = detectLanguage(); } catch (_) {}
-        const fallbacks = {
-          cs: {
-            "loading.startup": "Načítání...",
-            "loading.updating": "Probíhá aktualizace prostředí na novější verzi...",
-            "loading.updatingProgress": "Probíhá aktualizace prostředí... {percent} %"
-          },
-          en: {
-            "loading.startup": "Loading...",
-            "loading.updating": "Updating the environment to a newer version...",
-            "loading.updatingProgress": "Updating the environment... {percent}%"
-          },
-          de: {
-            "loading.startup": "Wird geladen...",
-            "loading.updating": "Umgebung wird auf eine neuere Version aktualisiert...",
-            "loading.updatingProgress": "Umgebung wird aktualisiert... {percent} %"
-          }
-        };
-        const fallback = fallbacks[loadingLanguage] || fallbacks[I18N_DEFAULT];
-        msg = formatMessage(fallback[key] || String(key || ""), vars);
-      }
+      if (!msg) msg = String(key || "");
       el.textContent = msg;
     }
 
@@ -1732,6 +1940,7 @@
     document.documentElement.classList.toggle('theme-dark', currentTheme === THEME_DARK);
     // Initialize theme and language after the DOM is ready.
     document.addEventListener('DOMContentLoaded', () => {
+      if (!window.__loadingTextLocked) setLoadingText('loading.startup');
       setTheme(currentTheme, { persist: false });
       initThemeToggle();
       initI18n();
@@ -2260,31 +2469,57 @@
     function peelExtensionsComment(fullText){
       const allBeg = [...fullText.matchAll(/<!--ESPIDE_EXTENSIONS_BEGIN-->/g)].map(m=>m.index);
       const allEnd = [...fullText.matchAll(/<!--ESPIDE_EXTENSIONS_END-->/g)].map(m=>m.index);
-      if (!allBeg.length || !allEnd.length) return {payload:null, strippedText: fullText};
+      if (!allBeg.length && !allEnd.length) return {payload:null, payloadError:null, strippedText: fullText};
+      if (!allBeg.length || !allEnd.length) {
+        return {
+          payload: null,
+          payloadError: tagImportError(new Error("Incomplete add-on data in project."), "project-payload"),
+          strippedText: fullText
+        };
+      }
 
       const i1 = allBeg[allBeg.length - 1];
       const i2 = allEnd.find(i => i > i1);
-      if (i2 == null) return {payload:null, strippedText: fullText};
+      if (i2 == null) {
+        return {
+          payload: null,
+          payloadError: tagImportError(new Error("Incomplete add-on data in project."), "project-payload"),
+          strippedText: fullText
+        };
+      }
 
       const before = fullText.slice(0, i1);
       const inside = fullText.slice(i1 + "<!--ESPIDE_EXTENSIONS_BEGIN-->".length, i2).trim();
       const after  = fullText.slice(i2 + "<!--ESPIDE_EXTENSIONS_END-->".length);
       let payload = null;
+      let payloadError = null;
       try {
         const json = b64_to_utf8(inside);
         payload = JSON.parse(json);
       } catch(e){
         console.warn("Decode EXT payload fail:", e);
+        payloadError = tagImportError(e, "project-payload");
       }
-      return {payload, strippedText: before + after};
+      return {payload, payloadError, strippedText: before + after};
     }
 
 
     // Merge extensions from payload into the current set.
     async function mergeAndIntegrateExtensionsFromPayload(payload){
       if (!payload || !Array.isArray(payload.extensions)) return;
+      const preparedExtensions = [];
       for (const e of payload.extensions) {
         if (!e || !e.name) continue;
+        const addonName = String(e.name).trim();
+        try {
+          validateAddonFileText(
+            String(e.js || "") + "<!toolbox!>" + String(e.xml || ""),
+            addonName + ".newblk"
+          );
+        } catch (error) {
+          error.addonNames = [addonName];
+          throw error;
+        }
         const version = normalizeExtensionVersion(e.version);
         const toolboxChoice = normalizeExtensionToolboxModeChoice(e.toolbox_mode_choice);
         const toolboxMode = normalizeExtensionToolboxMode(e);
@@ -2297,11 +2532,19 @@
           toolbox_mode: toolboxMode || undefined,
           toolbox_mode_choice: toolboxChoice || undefined
         };
-        await prepareAddonOnlyToolboxChoice(e.name, extRecord);
-        extensions[e.name] = extRecord;
+        preparedExtensions.push({ name: e.name, record: extRecord });
+      }
+      for (const prepared of preparedExtensions) {
+        await prepareAddonOnlyToolboxChoice(prepared.name, prepared.record);
+        extensions[prepared.name] = prepared.record;
       }
       // Save and integrate via existing logic.
-      applyExtensionSelection(); // Saves extensions + new_blocks_js/xml and calls integrateExtensions.
+      const integrated = applyExtensionSelection({ suppressDiagnostic: true });
+      if (integrated === false) {
+        throw tagImportError(new Error("An embedded add-on failed during integration."), "project-addon", {
+          addonNames: Object.keys(extensions || {}).filter(name => extensions[name]?.enabled !== false)
+        });
+      }
     }
     // ===================================================================
 
@@ -2349,7 +2592,9 @@
         if (js || xml) integrateExtensions(js, xml);
       } catch (e) {
         console.error("Auto-load EXT error:", e);
-        Swal.fire(t('errors.title'), t('errors.extensionsLoad', { error: e.message }), "error");
+        showImportDiagnostic("addon", tagImportError(e, "addon-runtime"), "", "", {
+          addonNames: Object.keys(extensions || {})
+        });
       }
     }
 
@@ -2410,25 +2655,30 @@
     }
 
     // Save selected extensions and rebuild the toolbox.
-    function applyExtensionSelection(){
+    function applyExtensionSelection(options = {}){
       const aggregate = buildEnabledExtensionsAggregate();
       const { agg_js, agg_xml } = aggregate;
       // Persist to storage.
       localStorage.setItem("extensions", JSON.stringify(extensions));
       localStorage.setItem("new_blocks_js",  agg_js);
       localStorage.setItem("new_blocks_xml", agg_xml);
-      integrateExtensionRecords(aggregate);
-      closeExtensionsDialog();
+      const integrated = integrateExtensionRecords(aggregate, options);
+      if (integrated !== false) closeExtensionsDialog();
+      return integrated;
     }
 
 
 
     // Evaluate detailed add-on records while recording their Blockly registrations.
-    function integrateExtensionRecords(aggregate){
+    function integrateExtensionRecords(aggregate, options = {}){
       const data = aggregate || buildEnabledExtensionsAggregate();
       const registry = getBlocklyProjectDependencyRegistry();
+      const diagnosticContext = {
+        addonNames: (data.enabledExtensions || []).map(entry => entry.name).filter(Boolean),
+        suppressDiagnostic: options.suppressDiagnostic === true
+      };
       if (!registry || !window.Blockly) {
-        return integrateExtensions(data.agg_js || "", data.agg_xml || "");
+        return integrateExtensions(data.agg_js || "", data.agg_xml || "", null, diagnosticContext);
       }
       if (typeof registry.beginIntegration === "function") registry.beginIntegration();
 
@@ -2442,7 +2692,8 @@
       try {
         let integrated = false;
         registry.trackRegistrations(Blockly, (setActiveExtensionOwner) => {
-          integrated = integrateExtensions(trackedJs, data.agg_xml || "", setActiveExtensionOwner);
+          integrated = integrateExtensions(
+            trackedJs, data.agg_xml || "", setActiveExtensionOwner, diagnosticContext);
         });
         if (!integrated) {
           if (typeof registry.markInvalid === "function") {
@@ -2455,7 +2706,8 @@
       } catch (error) {
         registry.markUnreliable(error);
         console.warn("Add-on registration tracking failed; using untracked integration.", error);
-        const integrated = integrateExtensions(data.agg_js || "", data.agg_xml || "");
+        const integrated = integrateExtensions(
+          data.agg_js || "", data.agg_xml || "", null, diagnosticContext);
         if (!integrated) {
           if (typeof registry.markInvalid === "function") {
             registry.markInvalid("An add-on failed during fallback integration.");
@@ -2468,7 +2720,7 @@
     }
 
     // Merge extension JS and XML into the current Blockly setup.
-    function integrateExtensions(jsSrc = "", xmlSrc = "", setActiveExtensionOwner = null) {
+    function integrateExtensions(jsSrc = "", xmlSrc = "", setActiveExtensionOwner = null, diagnosticContext = {}) {
       /* 1) JS part ------------------------------------------------- */
       if (jsSrc.trim()) {
         try {
@@ -2476,7 +2728,10 @@
           eval(jsSrc);
         } catch (e) {
           console.error("Ext-JS runtime error:", e);
-          Swal.fire(t('errors.extensionScriptTitle'), e.message, "error");
+          if (!diagnosticContext.suppressDiagnostic) {
+            showImportDiagnostic(
+              "addon", tagImportError(e, "addon-runtime"), jsSrc, "", diagnosticContext);
+          }
           return false;                         // Stop to keep the toolbox intact.
         }
       }
@@ -2492,10 +2747,13 @@
       addons_toolbox = stripped;                // Keep for filters.
       try {
         const localized = buildToolboxXmlForLocale();
-        applyToolboxXml(localized);
+        applyToolboxXml(localized, { rethrow: true });
       } catch (e) {
         console.error("Ext-XML error:", e);
-        Swal.fire(t('errors.extensionToolboxTitle'), e.message, "error");
+        if (!diagnosticContext.suppressDiagnostic) {
+          showImportDiagnostic(
+            "addon", tagImportError(e, "addon-toolbox"), xmlSrc, "", diagnosticContext);
+        }
         return false;
       }
       return true;
@@ -2930,8 +3188,10 @@
 
     // Alias to get the active transport.
     function isSimulatorTargetSelected() {
-      const selected = (userSettings && userSettings.processor) ||
-        document.getElementById('processorDropdown')?.value || '';
+      // During target switching the select already contains the new value,
+      // while persisted settings are updated only after the bridge is ready.
+      const selected = document.getElementById('processorDropdown')?.value ||
+        (userSettings && userSettings.processor) || '';
       return String(selected) === 'Simulator';
     }
 
@@ -3272,6 +3532,7 @@
           return true;
         }
 
+        const finishConnection = beginConnectionTelemetry('webrepl');
         try {
           const url = String((cfg && cfg.url) || "").trim();
           const password = String((cfg && cfg.password) || "");
@@ -3289,9 +3550,11 @@
           wsUpdateState(STATE.CONNECTED);
           activeLink = "ws";
           resetRunCodeUploadInit();
+          finishConnection('success');
           if (closeQuickOnSuccess) closeQuickSafe();
           return true;
         } catch (err) {
+          finishConnection?.('error', err);
           const msg = getErrorMessage(err) || String(err || "");
           wsUpdateState(STATE.DISCONNECTED);
           activeLink = getFallbackLink();
@@ -3457,18 +3720,23 @@
           // On manual blocks -> text switch, keep blockly.py in sync with current workspace.
           // Important: this path must NOT steal active tab focus from the user.
           if (switchedFromBlocksToText) {
+            window.ESPIDE_TELEMETRY?.beginProgrammaticEdit();
             try {
               syncBlocklyCodeTabFromWorkspace({
                 activateTab: false,
                 focusEditor: false,
                 silent: true
               });
-            } catch (_) {}
+            } catch (_) {
+            } finally {
+              window.ESPIDE_TELEMETRY?.endProgrammaticEdit();
+            }
           }
         });
       }
 
       try { updateSaveButtonLabel(); } catch(_) {}
+      window.ESPIDE_TELEMETRY?.modeSwitched(previousMode, projectMode);
       localStorage.setItem("espide.projectMode", mode);
     }
 
@@ -3695,7 +3963,184 @@
 
 
 
+    // Import errors often contain the whole XML/JavaScript source. Keep that
+    // detail in the console and give the user a short, actionable explanation.
+    // IMPORT_DIAGNOSTICS_HELPERS_BEGIN
+    function tagImportError(error, code, extra = {}) {
+      let tagged = error instanceof Error ? error : new Error(String(error || ""));
+      try {
+        tagged.espideImportCode = code;
+        Object.assign(tagged, extra || {});
+      } catch (_) {
+        tagged = Object.assign(new Error(String(error && error.message || error || "")), extra, {
+          espideImportCode: code
+        });
+      }
+      return tagged;
+    }
 
+    function getImportErrorMessage(error) {
+      return String(error && error.message || error || "");
+    }
+
+    function conciseImportErrorDetail(error) {
+      let detail = getImportErrorMessage(error).replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim();
+      if (!detail) return "";
+      // Never put project/add-on source back into the user-facing modal.
+      if (/<(?:xml|block|category|shadow|field)\b|<!toolbox!>|function\s*[\w$]*\s*\(|=>|\bBlockly\.(?:Blocks|Python)\s*\[/i.test(detail)) {
+        return "";
+      }
+      if (detail.length > 180) detail = detail.slice(0, 177) + "…";
+      return detail;
+    }
+
+    function importErrorLocation(error) {
+      const message = getImportErrorMessage(error);
+      const match = message.match(/(?:line|řádek)\s*(\d+)(?:\D{0,20}(?:column|col|sloupec)\s*(\d+))?/i);
+      return match ? { line: match[1], column: match[2] || "" } : null;
+    }
+
+    function importErrorBlockType(error) {
+      const message = getImportErrorMessage(error);
+      const patterns = [
+        /(?:unknown block type|invalid block definition for type)\s*:?\s*["']?([\w.:-]{1,80})/i,
+        /block type\s+["']([\w.:-]{1,80})["']/i
+      ];
+      for (const pattern of patterns) {
+        const match = message.match(pattern);
+        if (match) return match[1];
+      }
+      return "";
+    }
+
+    function classifyProjectImportProblem(error, sourceText) {
+      const code = String(error && error.espideImportCode || "");
+      const source = String(sourceText || "").replace(/^\uFEFF/, "");
+      const trimmed = source.trim();
+      if (code === "project-payload") return "projectPayload";
+      if (code === "project-addon" || code.startsWith("addon-")) return "projectAddon";
+      if (!trimmed) return "projectEmpty";
+      if (trimmed.includes("<!toolbox!>")) return "projectIsAddon";
+      if (!/^(?:(?:<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->)\s*)*<xml(?:\s|>)/i.test(trimmed)) {
+        return "projectRoot";
+      }
+      if (importErrorBlockType(error)) return "projectUnknownBlock";
+      if (/xml|parse|parser|malformed|unexpected token|mismatched|closing tag/i.test(getImportErrorMessage(error))) {
+        return "projectXml";
+      }
+      return "projectGeneric";
+    }
+
+    function classifyAddonImportProblem(error, sourceText) {
+      const code = String(error && error.espideImportCode || "");
+      const known = {
+        "addon-extension": "addonExtension",
+        "addon-empty": "addonEmpty",
+        "addon-delimiter-missing": "addonDelimiterMissing",
+        "addon-delimiter-multiple": "addonDelimiterMultiple",
+        "addon-metadata": "addonMetadata",
+        "addon-script": "addonScript",
+        "addon-runtime": "addonRuntime",
+        "addon-toolbox": "addonToolbox"
+      };
+      if (known[code]) return known[code];
+      if (!String(sourceText || "").trim()) return "addonEmpty";
+      return "addonGeneric";
+    }
+
+    function buildImportDiagnostic(kind, error, sourceText, filename, context = {}) {
+      let problem;
+      if (kind === "project") problem = classifyProjectImportProblem(error, sourceText);
+      else if (kind === "addon") problem = classifyAddonImportProblem(error, sourceText);
+      else problem = error && error.espideImportCode === "file-unsupported" ? "fileUnsupported" : "fileRead";
+
+      const titleKey = kind === "project"
+        ? "importDiagnostics.projectTitle"
+        : kind === "addon" ? "importDiagnostics.addonTitle" : "importDiagnostics.fileTitle";
+      const values = { type: importErrorBlockType(error) };
+      const lines = [];
+      if (filename) lines.push(t("importDiagnostics.fileLabel", { name: filename }));
+      const diagnosticAddonNames = Array.isArray(context.addonNames)
+        ? context.addonNames
+        : Array.isArray(error && error.addonNames) ? error.addonNames : [];
+      const addonNames = Array.isArray(diagnosticAddonNames)
+        ? diagnosticAddonNames.map(name => String(name || "").trim()).filter(Boolean)
+        : [];
+      if (addonNames.length) {
+        const shownNames = addonNames.slice(0, 4).join(", ") + (addonNames.length > 4 ? "…" : "");
+        lines.push(t("importDiagnostics.addonsLabel", { names: shownNames }));
+      }
+      if (lines.length) lines.push("");
+      lines.push(t("importDiagnostics.problemLabel"));
+      lines.push(t(`importDiagnostics.${problem}Problem`, values));
+      lines.push("");
+      lines.push(t("importDiagnostics.fixLabel"));
+      lines.push(t(`importDiagnostics.${problem}Fix`, values));
+
+      const location = importErrorLocation(error);
+      if (location) {
+        lines.push("");
+        lines.push(location.column
+          ? t("importDiagnostics.locationLineColumn", location)
+          : t("importDiagnostics.locationLine", location));
+      }
+      const detail = conciseImportErrorDetail(error);
+      if (detail && /^(?:addon(?:Metadata|Script|Runtime|Toolbox|Generic)|fileRead)$/.test(problem)) {
+        lines.push("");
+        lines.push(t("importDiagnostics.technicalDetail", { detail }));
+      }
+      return { title: t(titleKey), text: lines.join("\n"), problem };
+    }
+
+    function showImportDiagnostic(kind, error, sourceText, filename, context = {}) {
+      console.error(`ESP IDE ${kind} import failed${filename ? ` (${filename})` : ""}:`, error);
+      const diagnostic = buildImportDiagnostic(kind, error, sourceText, filename, context);
+      show_modal_message(diagnostic.title, diagnostic.text);
+      return diagnostic;
+    }
+
+    function validateAddonFileText(raw, filename) {
+      const source = String(raw || "").replace(/^\uFEFF/, "");
+      if (!source.trim()) throw tagImportError(new Error("Empty add-on file."), "addon-empty");
+      const delimiters = source.match(/<!toolbox!>/g) || [];
+      if (!delimiters.length) throw tagImportError(new Error("Missing <!toolbox!> delimiter."), "addon-delimiter-missing");
+      if (delimiters.length !== 1) throw tagImportError(new Error("Multiple <!toolbox!> delimiters."), "addon-delimiter-multiple");
+
+      const delimiterAt = source.indexOf("<!toolbox!>");
+      const codeJS = source.slice(0, delimiterAt);
+      const toolboxXML = source.slice(delimiterAt + "<!toolbox!>".length);
+
+      const metaMatch = codeJS.match(/\/\*\s*({[\s\S]*?})\s*\*\//);
+      let meta = null;
+      if (metaMatch) {
+        try {
+          meta = JSON.parse(extJsoncToJson(metaMatch[1]));
+        } catch (error) {
+          throw tagImportError(error, "addon-metadata");
+        }
+      }
+      try {
+        // Parse only. The add-on is executed later by the existing integration path.
+        new Function(codeJS);
+      } catch (error) {
+        throw tagImportError(error, "addon-script");
+      }
+
+      if (toolboxXML.trim()) {
+        try {
+          const parser = new DOMParser();
+          const wrapped = `<xml>${stripToolboxWrapper(toolboxXML)}</xml>`;
+          const doc = parser.parseFromString(wrapped, "text/xml");
+          if (!doc.documentElement || doc.getElementsByTagName("parsererror").length) {
+            throw new Error("Invalid toolbox XML.");
+          }
+        } catch (error) {
+          throw tagImportError(error, "addon-toolbox");
+        }
+      }
+      return { codeJS, toolboxXML, meta, filename: String(filename || "") };
+    }
+    // IMPORT_DIAGNOSTICS_HELPERS_END
 
     // Show a warning message using SweetAlert.
     function show_modal_message(in_txt,text_detail) {
@@ -3859,6 +4304,7 @@
 
     // Guard against repeated clicks and overlapping uploads.
     let runCodeBusy = false;
+    let usbConnectRequestedFromRun = false;
     let runCodeDebounceUntil = 0;
     const displayDesignerUploadedAssets = new WeakMap();
     let displayPreviewSession = null;
@@ -4176,26 +4622,249 @@
       return true;
     }
 
+    function telemetryTransportName(link) {
+      if (link === 'usb') return 'serial';
+      if (link === 'ws') return 'webrepl';
+      if (link === 'ble' || link === 'simulator') return link;
+      return 'none';
+    }
+
+    function telemetryRunProperties() {
+      const link = (typeof getActiveLink === 'function') ? getActiveLink() : 'none';
+      const simulatorSelected = (typeof isSimulatorTargetSelected === 'function') && isSimulatorTargetSelected();
+      return {
+        ...window.ESPIDE_TELEMETRY?.captureContext?.(),
+        target: simulatorSelected || link === 'simulator' ? 'simulator' : 'device',
+        transport: simulatorSelected ? 'simulator' : telemetryTransportName(link)
+      };
+    }
+
+    function classifyTelemetryRunError(error, fallback) {
+      if (error?.code === 'USB_REPL_NOT_CONFIRMED' || error?.code === 'BLE_REPL_NOT_CONFIRMED') return 'connection_error';
+      const text = String((error && error.name) || '') + ' ' + String((error && error.message) || '');
+      const normalized = text.toLowerCase();
+      if (normalized.includes('syntax')) return 'syntax_error';
+      if (normalized.includes('timeout') || normalized.includes('timed out')) return 'timeout';
+      if (/connect|serial|bluetooth|websocket|webrepl|port/.test(normalized)) return 'connection_error';
+      return fallback || 'unknown';
+    }
+
+    // One terminal result per connection attempt; UI cleanup must not create a second outcome.
+    function beginConnectionTelemetry(transport) {
+      const properties = { ...window.ESPIDE_TELEMETRY?.captureContext?.(), transport };
+      let finished = false;
+      window.ESPIDE_TELEMETRY?.track('device_connect_attempt', properties);
+      return (outcome, error) => {
+        if (finished) return;
+        finished = true;
+        const detail = outcome === 'error' ? {
+          error_category: classifyTelemetryRunError(error, 'connection_error'),
+          stage: /^(USB|BLE)_REPL_NOT_CONFIRMED$/.test(error?.code || '') ? 'repl' : 'connect'
+        } : {};
+        window.ESPIDE_TELEMETRY?.track('device_connect_' + outcome, { ...properties, ...detail });
+      };
+    }
+
+    // Release the previous device, then reuse the normal picker and connection handler.
+    async function chooseAnotherReplDevice(link) {
+      const button = link === 'usb' ? connectButton : bleConnectButton;
+      if (!button || button.disabled) return;
+      await withConnectLock(async () => {
+        if (link === 'usb') {
+          if (mpSerial?.port) await mpSerial.disconnect();
+          updateButton(STATE.DISCONNECTED);
+        } else {
+          bleUserDisconnecting = true;
+          try { await mpBLE?.disconnect(); }
+          catch (error) { console.warn('BLE disconnect before device selection failed:', error); }
+          finally { bleUserDisconnecting = false; }
+          mpBLE = null;
+          bleUpdateButton(STATE.DISCONNECTED);
+        }
+        activeLink = getFallbackLink();
+        resetRunCodeUploadInit();
+      });
+      // Keep the normal handler outside the lock to avoid waiting on our own action.
+      button.click();
+    }
+
+    // Reuse the existing installer only for an unconfirmed USB/BLE REPL handshake.
+    // Later transfer timeouts retain their original error dialog and meaning.
+    function showReplDiagnostic(error, link = getActiveLink(), properties = telemetryRunProperties()) {
+      // During connect, the caller passes the transport before it becomes active.
+      const expectedCode = link === 'usb' ? 'USB_REPL_NOT_CONFIRMED' :
+        (link === 'ble' ? 'BLE_REPL_NOT_CONFIRMED' : null);
+      if (!expectedCode || error?.code !== expectedCode) return false;
+      const diagnosticProperties = { ...properties, transport: link === 'usb' ? 'serial' : 'ble' };
+      let choiceTracked = false;
+      const trackChoice = choice => {
+        if (choiceTracked) return;
+        choiceTracked = true;
+        window.ESPIDE_TELEMETRY?.track('repl_diagnostic_choice', { ...diagnosticProperties, choice });
+      };
+      window.ESPIDE_TELEMETRY?.track('repl_diagnostic_shown', diagnosticProperties);
+      Swal.fire({
+        icon: 'warning',
+        title: t('dialogs.usbReplUnconfirmedTitle'),
+        text: t('dialogs.usbReplUnconfirmedBody'),
+        customClass: { popup: 'run-connect-popup repl-diagnostic-popup', actions: 'run-connect-actions' },
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: t('dialogs.replChooseAnotherDevice'),
+        denyButtonText: t('dialogs.usbReplInstallFirmware'),
+        cancelButtonText: t('actions.close'),
+        focusConfirm: false,
+        focusCancel: true,
+        allowEscapeKey: true,
+        preConfirm: async () => {
+          // Start from the dialog click to retain the browser's user activation.
+          trackChoice('other_device');
+          Swal.close();
+          await chooseAnotherReplDevice(link);
+          return false;
+        }
+      }).then(result => {
+        // openInstall() already disconnects the device before opening the installer.
+        if (result.isDenied) {
+          trackChoice('install');
+          return openInstall();
+        }
+        trackChoice('close');
+      });
+      return true;
+    }
+
+    // A dismissed picker cannot tell us whether it was empty or MicroPython is missing.
+    // Offer installation after the Run USB choice or a desktop USB connection.
+    function showUsbFirmwareOffer() {
+      return Swal.fire({
+        icon: 'info',
+        title: t('dialogs.usbNoPortTitle'),
+        text: t('dialogs.usbNoPortBody'),
+        customClass: { popup: 'run-connect-popup repl-diagnostic-popup', actions: 'run-connect-actions' },
+        showCancelButton: true,
+        confirmButtonText: t('dialogs.usbReplInstallFirmware'),
+        cancelButtonText: t('actions.cancel'),
+        focusConfirm: false,
+        focusCancel: true,
+        allowEscapeKey: true
+      }).then(result => {
+        if (result.isConfirmed) return openInstall();
+      });
+    }
+
+    // Offer existing connection actions; a missing hardware link is a normal UI state.
+    function showRunConnectDialog() {
+      if (Swal.getPopup()?.classList.contains('run-connect-popup')) return;
+
+      const properties = telemetryRunProperties();
+      const legacyAllowed = !shouldHideUsbBleButtonsForApHost();
+      const processor = document.getElementById('processorDropdown')?.value;
+      const canUsb = !!(legacyAllowed && 'serial' in navigator && connectButton &&
+        !connectButton.disabled && connectButton.style.display !== 'none');
+      const canBle = !!(legacyAllowed && BOARD_CAPS[processor]?.ble && 'bluetooth' in navigator &&
+        bleConnectButton && !bleConnectButton.disabled && bleConnectButton.style.display !== 'none');
+      const bodyKey = canUsb && canBle ? 'runConnectBodyBoth' :
+        (canUsb ? 'runConnectBodyUsb' : (canBle ? 'runConnectBodyBle' : 'runConnectBodyOther'));
+      let connectionChosen = false;
+
+      // Dispatch within the dialog click to preserve browser permission/user-gesture rules.
+      // The existing handlers keep their connection lock, transport setup and error handling.
+      const connectFromDialog = (button, transport) => {
+        connectionChosen = true;
+        window.ESPIDE_TELEMETRY?.track('run_connect_choice', { ...properties, choice: transport });
+        Swal.close();
+        // An automatic connection while this dialog was open must never toggle it off.
+        if (!isEditorConnected() && button && !button.disabled) {
+          // The click handler captures this source before waiting for its connection lock.
+          usbConnectRequestedFromRun = transport === 'serial';
+          try { button.click(); }
+          finally { usbConnectRequestedFromRun = false; }
+        }
+        return false;
+      };
+
+      window.ESPIDE_TELEMETRY?.track('run_connect_prompt', properties);
+      return Swal.fire({
+        icon: 'info',
+        title: t('dialogs.runConnectTitle'),
+        text: t('dialogs.' + bodyKey),
+        customClass: { popup: 'run-connect-popup', actions: 'run-connect-actions' },
+        showConfirmButton: canUsb,
+        showDenyButton: canBle,
+        showCancelButton: true,
+        confirmButtonText: t('dialogs.runConnectUsb'),
+        denyButtonText: t('dialogs.runConnectBle'),
+        cancelButtonText: t('actions.cancel'),
+        focusConfirm: canUsb,
+        focusDeny: !canUsb && canBle,
+        focusCancel: !canUsb && !canBle,
+        allowEscapeKey: true,
+        didOpen: () => {
+          // Reuse the menu's cached PNGs without changing localized button labels.
+          for (const [button, iconName] of [
+            [Swal.getConfirmButton(), 'item_usb_disconnected'],
+            [Swal.getDenyButton(), 'item_bluetooth']
+          ]) {
+            if (!button) continue;
+            const content = document.createElement('span');
+            content.className = 'run-connect-button-content';
+            const icon = document.createElement('img');
+            icon.src = 'media/new_menu/' + iconName + '.png';
+            icon.alt = '';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.draggable = false;
+            icon.onerror = () => { icon.hidden = true; };
+            content.append(icon, document.createTextNode(button.textContent));
+            button.replaceChildren(content);
+          }
+        },
+        preConfirm: () => connectFromDialog(connectButton, 'serial'),
+        preDeny: () => connectFromDialog(bleConnectButton, 'ble')
+      }).then(() => {
+        if (!connectionChosen) {
+          window.ESPIDE_TELEMETRY?.track('run_connect_choice', { ...properties, choice: 'cancel' });
+        }
+      });
+    }
+
     // Run the current code using the active transport.
     async function runCode() {
       const now = Date.now();
       if (runCodeBusy || now < runCodeDebounceUntil) return;
       runCodeDebounceUntil = now + 500;
 
-      if (!isEditorConnected()){
-        show_modal_message(t('errors.notConnectedTitle'), t('errors.notConnectedBody'));
+      const runProperties = telemetryRunProperties();
+      // Count hardware runs only after a link exists; retain simulator startup diagnostics.
+      if (!isEditorConnected() && runProperties.target === 'device') {
+        showRunConnectDialog();
         return;
       }
+      let runFinished = false;
+      const reportRunError = details => {
+        if (runFinished) return;
+        runFinished = true;
+        window.ESPIDE_TELEMETRY?.track('run_error', { ...runProperties, ...details });
+      };
+      window.ESPIDE_TELEMETRY?.track('run_attempt', runProperties);
 
-      if (window.ESPIDE_DISPLAY_PREVIEW_REPL &&
-          window.ESPIDE_DISPLAY_PREVIEW_REPL.isActive()) {
-        await window.ESPIDE_DISPLAY_PREVIEW_REPL.stop();
+      if (!isEditorConnected()){
+        reportRunError({
+          error_category: 'connection_error',
+          stage: 'connect'
+        });
+        show_modal_message(t('errors.notConnectedTitle'), t('errors.notConnectedBody'));
+        return;
       }
 
       runCodeBusy = true;
       const dev = mp();
       const prevMute = !!dev.mute_terminal;
+      let runStage = 'prepare';
       try {
+        if (window.ESPIDE_DISPLAY_PREVIEW_REPL?.isActive()) {
+          await window.ESPIDE_DISPLAY_PREVIEW_REPL.stop();
+        }
         dev.mute_terminal = true;
 
         if (getActiveLink() === 'simulator' &&
@@ -4221,6 +4890,10 @@
         } else {
           const i = textProject.activeIndex;
           if (i < 0){
+            reportRunError({
+              error_category: 'generation_error',
+              stage: 'prepare'
+            });
             show_modal_message(t('dialogs.textModeTitle'), t('dialogs.noTabOpen'));
             return;
           }
@@ -4247,8 +4920,14 @@
         // Keep a complete Blockly project backup in the device root before any
         // generated code or optional project assets are uploaded.
         try {
+          runStage = 'backup';
           await uploadAutomaticBlocklyBackup(dev);
         } catch (error) {
+          reportRunError({
+            error_category: classifyTelemetryRunError(error, 'upload_error'),
+            stage: error?.code === 'USB_REPL_NOT_CONFIRMED' || error?.code === 'BLE_REPL_NOT_CONFIRMED' ? 'repl' : 'backup'
+          });
+          if (showReplDiagnostic(error, runProperties.transport === 'serial' ? 'usb' : runProperties.transport, runProperties)) return;
           const detail = normalizeBleErrorMessage(error);
           show_modal_message(
             t("errors.backupSaveFailedTitle"),
@@ -4258,10 +4937,12 @@
         }
 
         // Optional Display Designer resources must match the generated code.
+        runStage = 'assets';
         await uploadDisplayDesignerRunAssets(dev);
 
         // Upload the generated project after its optional binary resources.
         const needsInitUpload = shouldInitRunCodeUpload();
+        runStage = 'upload';
         await dev.sendFile("idecode", save_code, needsInitUpload);
         if (needsInitUpload) {
           markRunCodeUploadInitialized();
@@ -4269,13 +4950,23 @@
         await delay(250);
 
         dev.mute_terminal = false;
-        await dev.sendCommand('run_code()');
+        runStage = 'start';
+        // Strict reporting only for this USB action; preserve other callers' error handling.
+        await dev.sendCommand('run_code()', { throwOnError: true });
         await delay(20);
+        runFinished = true;
+        window.ESPIDE_TELEMETRY?.markRunSuccess(runProperties);
       } catch (error) {
-        show_modal_message(
-          t('errors.saveFailedTitle'),
-          normalizeBleErrorMessage(error)
-        );
+        reportRunError({
+          error_category: classifyTelemetryRunError(error, 'upload_error'),
+          stage: error?.code === 'USB_REPL_NOT_CONFIRMED' || error?.code === 'BLE_REPL_NOT_CONFIRMED' ? 'repl' : runStage
+        });
+        if (!showReplDiagnostic(error, runProperties.transport === 'serial' ? 'usb' : runProperties.transport, runProperties)) {
+          show_modal_message(
+            t('errors.saveFailedTitle'),
+            normalizeBleErrorMessage(error)
+          );
+        }
       } finally {
         dev.mute_terminal = prevMute;
         runCodeBusy = false;
@@ -4299,6 +4990,8 @@
             return;
           }
           const dev = mp();
+          // Stop must never inject REPL bytes into a binary file transfer.
+          if (getActiveLink() === 'ble' && (dev._ft_sending || dev._ft_active)) return;
           if (getActiveLink() === 'simulator' &&
               typeof dev.restartRuntime === 'function') {
             await dev.restartRuntime();
@@ -4807,10 +5500,14 @@
                 return;
 
               case Blockly.Events.FINISHED_LOADING:
+                scheduleGen();
+                return;
+
               case Blockly.Events.BLOCK_CREATE:
               case Blockly.Events.BLOCK_DELETE:
               case Blockly.Events.BLOCK_CHANGE:
               case Blockly.Events.BLOCK_MOVE:
+                window.ESPIDE_TELEMETRY?.markFirstEdit('blockly');
                 scheduleGen();
                 return;
 
@@ -4870,6 +5567,7 @@
 
               // Mark the active tab dirty on edit.
               aceText.on('change', ()=>{
+                window.ESPIDE_TELEMETRY?.markFirstEdit('python');
                 const i = textProject.activeIndex;
                 if (i >= 0){
                   textProject.files[i].dirty = true;
@@ -5031,12 +5729,14 @@
 
             // 4) If programParam is set, load the program XML.
             if (programParam) {
+              let rawText = "";
               try {
                 const resp = await fetch(programParam);
-                let rawText = await resp.text();
+                rawText = await resp.text();
 
                 // Extract payload and clean XML.
-                const { payload, strippedText } = peelExtensionsComment(rawText);
+                const { payload, payloadError, strippedText } = peelExtensionsComment(rawText);
+                if (payloadError) throw payloadError;
 
                 // 4a) Switch processor before integrating extensions.
                 if (payload?.processor && payload.processor !== (userSettings && userSettings.processor)) {
@@ -5056,8 +5756,8 @@
                 // Sync text editor.
                 editor.setValue(Blockly.Python.workspaceToCode(demoWorkspace), 1);
               } catch (e) {
-                console.error('Program load failed:', e);
-                Swal.fire(t('errors.title'), t('errors.programLoadFailed', { error: (e?.message || e) }), "error");
+                if (rawText) showImportDiagnostic("project", e, rawText, programParam);
+                else showImportDiagnostic("file", tagImportError(e, "file-read"), "", programParam);
               }
             } else if (insertStarterProgramBlocks({ programParam })) {
               editor.setValue(Blockly.Python.workspaceToCode(demoWorkspace), 1);
@@ -5077,37 +5777,48 @@
         if ("serial" in navigator) {
 
             // Handle USB connect/disconnect click.
-            connectButton.addEventListener("click", () => withConnectLock(async () => {
-              if (currentState === STATE.DISCONNECTED || currentState === STATE.DISCONNECTED_HOVER || currentState === STATE.ERROR || currentState === STATE.ERROR_HOVER) {
-                try {
-                  await ensureExclusive('usb');
-                  await mpSerial.connect();
+            connectButton.addEventListener("click", () => {
+              const offerFirmwareOnCancel = usbConnectRequestedFromRun ||
+                window.espideEnvironment?.runtime === 'electron';
+              return withConnectLock(async () => {
+                if (currentState === STATE.DISCONNECTED || currentState === STATE.DISCONNECTED_HOVER || currentState === STATE.ERROR || currentState === STATE.ERROR_HOVER) {
+                  const finishConnection = beginConnectionTelemetry('serial');
+                  try {
+                    await ensureExclusive('usb');
+                    await mpSerial.connect();
 
-                  if (!mpSerial.port) {
-                                term.writeln(t('terminal.noPortSelected'));
+                    if (!mpSerial.port) {
+                      finishConnection?.('cancel');
+                      term.writeln(t('terminal.noPortSelected'));
+                      updateButton(STATE.DISCONNECTED);
+                      // Do not await the dialog while holding the connection lock.
+                      if (offerFirmwareOnCancel) showUsbFirmwareOffer();
+                      return;
+                    }
+                    updateButton(STATE.CONNECTED);
+                    resetRunCodeUploadInit();
+                    activeLink = 'usb';
+                    finishConnection('success');
+                    closeQuick();
+                  } catch(e){
+                    finishConnection?.('error', e);
+                    console.error("Connection failed:", e);
                     updateButton(STATE.ERROR);
-                    return;
+                    showReplDiagnostic(e, 'usb');
                   }
-                  updateButton(STATE.CONNECTED);
-                  resetRunCodeUploadInit();
-                  activeLink = 'usb';
-                  closeQuick();
-                } catch(e){
-                  console.error("Connection failed:", e);
-                  updateButton(STATE.ERROR);
+                } else if (currentState === STATE.CONNECTED || currentState === STATE.CONNECTED_HOVER) {
+                  try {
+                    await mpSerial.disconnect();
+                    updateButton(STATE.DISCONNECTED);
+                    activeLink = getFallbackLink();
+                    resetRunCodeUploadInit();
+                  } catch(e){
+                    console.error("Disconnect failed:", e);
+                    updateButton(STATE.ERROR);
+                  }
                 }
-              } else if (currentState === STATE.CONNECTED || currentState === STATE.CONNECTED_HOVER) {
-                try {
-                  await mpSerial.disconnect();
-                  updateButton(STATE.DISCONNECTED);
-                  activeLink = getFallbackLink();
-                  resetRunCodeUploadInit();
-                } catch(e){
-                  console.error("Disconnect failed:", e);
-                  updateButton(STATE.ERROR);
-                }
-              }
-            }));
+              });
+            });
 
             // Handle USB disconnect from the browser.
             navigator.serial.addEventListener("disconnect", (event) => {
@@ -5152,25 +5863,30 @@
                     }).then(async (result) => {
                       if (result.isConfirmed) {
                         if (currentState === STATE.DISCONNECTED || currentState === STATE.DISCONNECTED_HOVER || currentState === STATE.ERROR || currentState === STATE.ERROR_HOVER) {
+                        const finishConnection = beginConnectionTelemetry('serial');
                         try {
                               await ensureExclusive('usb');
                               await mpSerial.connect();
 
                               if (!mpSerial.port) {
+                                finishConnection?.('cancel');
                                 term.writeln(t('terminal.noPortSelected'));
-                                updateButton(STATE.ERROR);
+                                updateButton(STATE.DISCONNECTED);
                                 return;
                               }
                               updateButton(STATE.CONNECTED);
                               resetRunCodeUploadInit();
 
                               activeLink = 'usb';
+                              finishConnection('success');
                               closeQuick();
 
 
                             } catch(e){
+                              finishConnection?.('error', e);
                               console.error("Connection failed:", e);
                               updateButton(STATE.ERROR);
+                              showReplDiagnostic(e, 'usb');
                             }
                         }
                         //connectButton.click();  // simulate click on connect button
@@ -5212,10 +5928,11 @@
 
                 // Handle BLE connect and disconnect click.
                 bleConnectButton.addEventListener("click", () => withConnectLock(async () => {
+                  let finishConnection = null;
                   try {
                     if (bleState === STATE.DISCONNECTED || bleState === STATE.DISCONNECTED_HOVER
                         || bleState === STATE.ERROR || bleState === STATE.ERROR_HOVER) {
-
+                      finishConnection = beginConnectionTelemetry('ble');
                       await ensureExclusive('ble');
 
                       try { await mpBLE?.disconnect(); } catch (_) {}
@@ -5241,6 +5958,7 @@
                       bleUpdateButton(STATE.CONNECTED);
                       activeLink = 'ble';
                       resetRunCodeUploadInit();
+                      finishConnection('success');
 
                       try { window.__espideGamepad?.updateIcon(); } catch(_) {}
 
@@ -5263,18 +5981,22 @@
 
                       // User closed the device picker -> stay disconnected.
                       if (name === 'NotFoundError' || /User cancelled|No device selected/i.test(rawMsg)) {
+                        finishConnection?.('cancel');
                         bleUpdateButton(STATE.DISCONNECTED);
                         return;
                       }
 
                       // Hard cleanup after error so manual reconnect works without reload.
+                      finishConnection?.('error', err);
                       try { await mpBLE?.disconnect(); } catch (_) {}
                       mpBLE = null;                               // drop old instance
                       activeLink = getFallbackLink();
                       resetRunCodeUploadInit();
 
                       // Show the error and keep DISCONNECTED state.
-                      show_modal_message(t('errors.bluetoothErrorTitle'), msg);
+                      if (!showReplDiagnostic(err, 'ble')) {
+                        show_modal_message(t('errors.bluetoothErrorTitle'), msg);
+                      }
                       bleUpdateButton(STATE.DISCONNECTED);
                   }
                 }));
@@ -5299,7 +6021,57 @@
 
         //loadToolbox("toolbox.xml");
 
-        // Drag and drop for block files.
+        // File drop routing is shared by Blockly and text mode. Keep extension
+        // matching case-insensitive because files commonly arrive from Windows.
+        // FILE_DROP_ROUTING_HELPERS_BEGIN
+        const ESPIDE_DROPPED_TEXT_FILE_RE = /\.(?:py|txt|md|json|csv|tsv|ya?ml|toml|ini|cfg|conf|log|html?|css|js|mjs|cjs|c|h|cpp|hpp|sh|bat|ps1)$/i;
+
+        function classifyDroppedFile(file) {
+          const name = String(file && file.name || "");
+          if (/\.(?:xml|blk)$/i.test(name)) return "blocks";
+          if (/\.newblk$/i.test(name)) return "addon";
+          const mime = String(file && file.type || "").toLowerCase();
+          if (ESPIDE_DROPPED_TEXT_FILE_RE.test(name) || mime.startsWith("text/") ||
+              /^(?:application\/(?:json|javascript|x-javascript|xml|yaml))$/.test(mime)) {
+            return "text";
+          }
+          return "unsupported";
+        }
+
+        async function routeDroppedFiles(fileList) {
+          const files = Array.from(fileList || []);
+          if (!files.length) return;
+          const kind = classifyDroppedFile(files[0]);
+          let sourceText = "";
+          try {
+            if (kind === "blocks") {
+              sourceText = await files[0].text();
+              await window.__espideFM_openBlocksFromString(
+                  sourceText, files[0].name, { rethrow: true });
+              return;
+            }
+            if (kind === "addon") {
+              const addOns = files.filter(file => classifyDroppedFile(file) === "addon");
+              await handleExtensionFiles(addOns, { applyImmediately: true });
+              return;
+            }
+            if (kind === "text") {
+              for (const file of files) {
+                if (classifyDroppedFile(file) !== "text") continue;
+                window.__espideFM_openTextTab(file.name, await file.text());
+              }
+              return;
+            }
+            showImportDiagnostic(
+              "file", tagImportError(new Error("Unsupported file type."), "file-unsupported"),
+              "", files[0].name);
+          } catch (err) {
+            showImportDiagnostic(kind === "blocks" ? "project" : "file", err, sourceText, files[0].name);
+          }
+        }
+        // FILE_DROP_ROUTING_HELPERS_END
+
+        // Drag and drop for local project, add-on and text files.
         function showDropZone() {
         // Show global zone only when extensions dialog is closed.
           const extDialog = document.getElementById('extensions_dialog');
@@ -5314,9 +6086,12 @@
         }
         // FM guard: ignore global DnD when FileManager is open.
         window.__FM_ACTIVE = window.__FM_ACTIVE || false;
-        // Prevent default DnD behavior outside the editor.
+        // Prevent the browser from opening dropped files. The add-on manager
+        // keeps its own isolated drop zone.
         function preventDefaults(e) {
-          if (window.__FM_ACTIVE || projectMode !== 'blocks') return;
+          if (window.__FM_ACTIVE) return;
+          const extDialog = document.getElementById('extensions_dialog');
+          if (extDialog && extDialog.contains(e.target)) return;
           e.preventDefault();
           e.stopPropagation();
         }
@@ -5335,43 +6110,13 @@
           if (window.__FM_ACTIVE || projectMode !== 'blocks') return;
           if (e.clientX === 0 && e.clientY === 0) { hideDropZone(); }
         });
-        // Handle drop of a project file.
-        document.addEventListener('drop', async function(e) {
-          if (window.__FM_ACTIVE || projectMode !== 'blocks') return;
+        // Route local files from either editor mode through one shared path.
+        document.addEventListener('drop', function(e) {
+          if (window.__FM_ACTIVE) return;
+          const extDialog = document.getElementById('extensions_dialog');
+          if (extDialog && extDialog.contains(e.target)) return;
           hideDropZone();
-          var files = e.dataTransfer.files;
-          if (files.length > 0) {
-            var file = files[0];
-            rememberProjectSaveName(file.name);
-            var reader = new FileReader();
-            // Read file content and load it into Blockly.
-            reader.onload = async function(e) {
-              try {
-                var contents = e.target.result;
-
-                const { payload, strippedText } = peelExtensionsComment(contents);
-
-                // 4a) Switch processor before integrating extensions.
-                if (payload?.processor && payload.processor !== (userSettings && userSettings.processor)) {
-                  await switchProcessorAndReloadToolbox(payload.processor);
-                }
-
-                // 4b) Integrate extensions.
-                if (payload?.extensions && Array.isArray(payload.extensions)) {
-                  await mergeAndIntegrateExtensionsFromPayload(payload);
-                }
-
-                // 4c) Load XML.
-                var xml = Blockly.Xml.textToDom(strippedText);
-                demoWorkspace.clear();
-                Blockly.Xml.domToWorkspace(xml, demoWorkspace);
-              } catch (err) {
-                show_modal_message(t('errors.fileLoadFailed'), err.message);
-              }
-            };
-
-            reader.readAsText(file);
-          }
+          routeDroppedFiles(e.dataTransfer && e.dataTransfer.files);
         });
 
         document.addEventListener('dragover', function(e) {
@@ -5386,23 +6131,21 @@
         const extFileInput = document.getElementById("ext_file_input");
         const extFileBtn = document.getElementById("ext_file_btn");
 
-        function handleExtensionFiles(fileList){
-          [...(fileList || [])].forEach(f=>{
-            if(!/\.newblk$/i.test(f.name)) return;
-            const reader = new FileReader();
-            reader.onload = async ev=>{
-              const raw = ev.target.result;
-              if (!raw.includes("<!toolbox!>")) {
-                 Swal.fire(
-                   t('errors.invalidExtensionTitle'),
-                   t('errors.invalidExtensionBody'),
-                   "warning"
-                 );
-                 return;
-              }
-              const [codeJS, toolboxXML=""] = raw.split("<!toolbox!>");
+        async function handleExtensionFiles(fileList, options = {}){
+          let imported = false;
+          for (const f of [...(fileList || [])]) {
+            if (!/\.newblk$/i.test(f.name)) {
+              showImportDiagnostic(
+                "addon", tagImportError(new Error("Wrong add-on file extension."), "addon-extension"),
+                "", f.name);
+              continue;
+            }
+            let raw = "";
+            try {
+              raw = await f.text();
+              const parsed = validateAddonFileText(raw, f.name);
+              const { codeJS, toolboxXML, meta } = parsed;
               const baseName = f.name.replace(/\.newblk$/i,"");
-              const meta = parseExtensionMetaHeader(raw);
               const metaName = meta && (meta.id || meta.name) ? String(meta.id || meta.name).trim() : "";
               const extName = metaName || baseName;
               const pinDefaults = normalizeExtensionPinDefaults(meta && meta.pin_defaults);
@@ -5421,9 +6164,13 @@
               await prepareAddonOnlyToolboxChoice(extName, extRecord);
               extensions[extName] = extRecord;
               refreshExtList();
-            };
-            reader.readAsText(f,"utf-8");
-          });
+              imported = true;
+            } catch (error) {
+              showImportDiagnostic("addon", error, raw, f.name);
+            }
+          }
+          if (options.applyImmediately && imported) applyExtensionSelection();
+          return imported;
         }
 
         if (extFileBtn && extFileInput){
@@ -5684,6 +6431,11 @@
 
       setTheme(currentTheme, { persist: false });
       hideLoadingScreen();
+      const startupReport = startupMetrics.finish();
+      console.info('[ESP IDE startup]', startupReport);
+      window.ESPIDE_TELEMETRY?.markEditorReady(startupReport);
+      window.ESPIDE_TELEMETRY?.projectOpened('empty');
+      window.nmShowWelcomeIfNeeded?.();
 
 
 
@@ -6069,6 +6821,10 @@
         await withBleSettingsReplLock(saveTask);
 
         rememberProjectSaveName(targetName);
+        window.ESPIDE_TELEMETRY?.track('project_save', {
+          destination: 'device',
+          transport: telemetryTransportName(typeof getActiveLink === 'function' ? getActiveLink() : 'none')
+        });
         close_save_esp();
       } catch (e) {
         try { dev.mute_terminal = false; } catch(_) {}
@@ -6975,6 +7731,7 @@
           file_download(project_name + ".blk", final_text);
         }
         rememberProjectSaveName(savedName);
+        window.ESPIDE_TELEMETRY?.track('project_save', { destination: 'computer' });
       }
       close_save();
     }
@@ -6987,38 +7744,18 @@
     }
 
     // Read a single file and load it into Blockly.
-    function readSingleFile(e) {
-      var file = e.target.files[0];
+    async function readSingleFile(e) {
+      const input = e.target;
+      const file = input.files[0];
       if (!file) return;
-      rememberProjectSaveName(file.name);
-      var reader = new FileReader();
-      // Parse the file after it is loaded.
-      reader.onload = async function(ev) {
-          try {
-            var contents = ev.target.result;
-
-            const { payload, strippedText } = peelExtensionsComment(contents);
-
-            // 3a) Switch processor before integrating extensions.
-            if (payload?.processor && payload.processor !== (userSettings && userSettings.processor)) {
-              await switchProcessorAndReloadToolbox(payload.processor);
-            }
-
-            // 3b) Integrate extensions.
-            if (payload?.extensions && Array.isArray(payload.extensions)) {
-              await mergeAndIntegrateExtensionsFromPayload(payload);
-            }
-
-            // 3c) Load clean XML into workspace.
-            var xml = Blockly.Xml.textToDom(strippedText);
-            demoWorkspace.clear();
-            Blockly.Xml.domToWorkspace(xml, demoWorkspace);
-            this.value = "";
-          } catch (err) {
-            alert(err);
-          }
-        };
-      reader.readAsText(file);
+      try {
+        const contents = await file.text();
+        await window.__espideFM_openBlocksFromString(contents, file.name);
+      } catch (error) {
+        showImportDiagnostic("file", error, "", file.name);
+      } finally {
+        input.value = "";
+      }
     }
 
 
@@ -7170,6 +7907,10 @@
         if (f.dirty){ f.dirty = false; renderTabs(); }
         saveTextProjectToLS();
         rememberProjectSaveName(dst, { stripAnyExtension: true });
+        window.ESPIDE_TELEMETRY?.track('project_save', {
+          destination: 'device',
+          transport: telemetryTransportName(typeof getActiveLink === 'function' ? getActiveLink() : 'none')
+        });
       } catch(e){
         if (mp()) mp().mute_terminal = false;
         const msg = normalizeBleErrorMessage(e);
@@ -7209,6 +7950,7 @@
       if (f.dirty){ f.dirty = false; renderTabs(); }
       saveTextProjectToLS();
       rememberProjectSaveName(name, { stripAnyExtension: true });
+      window.ESPIDE_TELEMETRY?.track('project_save', { destination: 'computer' });
     }
 
 
@@ -7231,28 +7973,33 @@
         var reader = new FileReader();
         // Load file content into the tab.
         reader.onload = function(){
-          var txt = String(reader.result || '');
-          var parts = splitNameExt(file.name);
-          var newName = uniqueFileName(parts.base, parts.ext, i); // Keep unique among tabs.
+          window.ESPIDE_TELEMETRY?.beginProgrammaticEdit();
+          try {
+            var txt = String(reader.result || '');
+            var parts = splitNameExt(file.name);
+            var newName = uniqueFileName(parts.base, parts.ext, i); // Keep unique among tabs.
+            var f = textProject.files[i];
 
-          var f = textProject.files[i];
+            // Rename tab (uniquely) and set content.
+            f.name = newName;
 
-          // Rename tab (uniquely) and set content.
-          f.name = newName;
+            if (f.session){
+              f.session.setValue(txt);
+            } else {
+              // Fallback if session is not available yet.
+              f.content = txt;
+              if (aceText) aceText.setValue(txt, -1);
+            }
 
-          if (f.session){
-            f.session.setValue(txt);
-          } else {
-            // Fallback if session is not available yet.
-            f.content = txt;
-            if (aceText) aceText.setValue(txt, -1);
+            f.dirty = false;          // Freshly loaded -> clean.
+            activateTab(i);           // Show tab.
+            renderTabs();
+            saveTextProjectToLS();
+            rememberProjectSaveName(newName, { stripAnyExtension: true });
+            window.ESPIDE_TELEMETRY?.projectOpened('user');
+          } finally {
+            window.ESPIDE_TELEMETRY?.endProgrammaticEdit();
           }
-
-          f.dirty = false;          // Freshly loaded -> clean.
-          activateTab(i);           // Show tab.
-          renderTabs();
-          saveTextProjectToLS();
-          rememberProjectSaveName(newName, { stripAnyExtension: true });
         };
         reader.readAsText(file, 'utf-8');
       };
@@ -7282,21 +8029,6 @@
       return name;
     }
 
-    // Handle file drops onto the text editor.
-    async function handleTextDrop(e){
-      try{
-        const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
-        if (!files.length) return;
-        for (const file of files){
-          const content = await file.text();     // Text files only.
-          addNewTab(file.name, content);         // Reuse existing logic.
-        }
-        if (aceText) aceText.focus();
-      }catch(err){
-        show_modal_message && show_modal_message(t('errors.fileOpenFailedTitle'), String(err && err.message || err));
-      }
-    }
-
     // Set up drag and drop for text editors.
     function setupDnDForEditors(){
       // 1) Local DnD on ACE container.
@@ -7318,9 +8050,8 @@
           }
           if (projectMode !== 'text') return;
           e.preventDefault();
-          e.stopPropagation();
           if (typeof hideDropZone === 'function') try { hideDropZone(); } catch(_){}
-          handleTextDrop(e);
+          // Let the shared document handler route BLK/XML, add-ons and text.
         }, false);
       }
 
@@ -7328,21 +8059,23 @@
       // and if FM is open, block all outside (openFM handles overlay).
       const capDragOver = (e)=>{
         if (window.__FM_ACTIVE) return;               // openFM already blocks outside overlay.
+        const extensionsDialog = document.getElementById('extensions_dialog');
+        if (extensionsDialog && extensionsDialog.contains(e.target)) return;
         if (projectMode === 'text' &&
             e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')){
           e.preventDefault();
-          e.stopPropagation();                        // Stop propagation to Blockly.
           e.dataTransfer.dropEffect = 'copy';
         }
       };
       const capDrop = (e)=>{
         if (window.__FM_ACTIVE) return;               // openFM already blocks outside overlay.
+        const extensionsDialog = document.getElementById('extensions_dialog');
+        if (extensionsDialog && extensionsDialog.contains(e.target)) return;
         if (projectMode === 'text'){
           if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
             e.preventDefault();
-            e.stopPropagation();
             if (typeof hideDropZone === 'function') try { hideDropZone(); } catch(_){}
-            handleTextDrop(e);
+            // The shared document handler performs the actual import.
           } else {
             e.preventDefault();
             e.stopPropagation();
@@ -7572,7 +8305,16 @@
 
       if (lang === "blocks") {
         if (typeof window.__espideFM_openBlocksFromString === "function") {
-          await window.__espideFM_openBlocksFromString(content, `share_${code || "project"}.blk`);
+          const sharedFilename = `share_${code || "project"}.blk`;
+          try {
+            await window.__espideFM_openBlocksFromString(
+              content, sharedFilename, { rethrow: true, projectType: 'shared' });
+          } catch (error) {
+            error.espideImportKind = "project";
+            error.espideImportSource = content;
+            error.espideImportFilename = sharedFilename;
+            throw error;
+          }
           return;
         }
       }
@@ -7581,7 +8323,7 @@
         const metaName = (data.meta && typeof data.meta.filename === "string") ? data.meta.filename.trim() : "";
         const name = metaName || `share_${code || "file"}.txt`;
         if (typeof window.__espideFM_openTextTab === "function") {
-          window.__espideFM_openTextTab(name.replace(/^\/+/, ""), content);
+          window.__espideFM_openTextTab(name.replace(/^\/+/, ""), content, { projectType: 'shared' });
           return;
         }
       }
@@ -7619,7 +8361,14 @@
             await loadShareByCode(code);
             return code;
           } catch (e) {
-            Swal.showValidationMessage(t('share.loadError', { error: String(e && e.message || e) }));
+            if (e && e.espideImportKind === "project") {
+              const diagnostic = buildImportDiagnostic(
+                "project", e, e.espideImportSource, e.espideImportFilename);
+              Swal.showValidationMessage(diagnostic.text);
+            } else {
+              const detail = conciseImportErrorDetail(e) || t('errors.fileLoadFailed');
+              Swal.showValidationMessage(t('share.loadError', { error: detail }));
+            }
             return false;
           }
         },
@@ -7679,7 +8428,12 @@
         Swal.close();
       } catch (e) {
         Swal.close();
-        Swal.fire(t('errors.title'), t('share.loadError', { error: String(e && e.message || e) }), "error");
+        if (e && e.espideImportKind === "project") {
+          showImportDiagnostic("project", e, e.espideImportSource, e.espideImportFilename);
+        } else {
+          const detail = conciseImportErrorDetail(e) || t('errors.fileLoadFailed');
+          Swal.fire(t('errors.title'), t('share.loadError', { error: detail }), "error");
+        }
       }
     }
 
@@ -7729,7 +8483,8 @@
 
 
     // Open a text file in ACE as a new tab (devicePath can include folders).
-    window.__espideFM_openTextTab = function(devicePath, content){
+    window.__espideFM_openTextTab = function(devicePath, content, options){
+      window.ESPIDE_TELEMETRY?.beginProgrammaticEdit();
       try{
         const rbBlocks = document.getElementById('modeBlocks');
         const rbText   = document.getElementById('modeText');
@@ -7740,17 +8495,21 @@
         // Create a tab via "exact" helper to preserve "/" in names.
         addNewTabExact(devicePath.replace(/^\/+/, ''), content);
         rememberProjectSaveName(devicePath, { stripAnyExtension: true });
+        window.ESPIDE_TELEMETRY?.projectOpened(options?.projectType || 'user');
 
         // Focus editor.
         if (typeof aceText !== 'undefined' && aceText) aceText.focus();
       }catch(e){
         if (typeof show_modal_message === 'function') show_modal_message(t('errors.fileOpenFailedTitle'), String(e && e.message || e));
+      }finally{
+        window.ESPIDE_TELEMETRY?.endProgrammaticEdit();
       }
     };
 
 
     // Open XML/BLK in Blockly (includes extensions and processor switch).
     window.__espideFM_openBlocksFromString = async function(xmlOrBlkText, filename, options){
+      window.ESPIDE_TELEMETRY?.beginProgrammaticEdit();
       try{
         const rbBlocks = document.getElementById('modeBlocks');
         const rbText   = document.getElementById('modeText');
@@ -7770,7 +8529,8 @@
         // Extract extensions blob and switch processor if needed.
         var strippedText = xmlOrBlkText;
         if (typeof peelExtensionsComment === 'function'){
-          const { payload, strippedText: st } = peelExtensionsComment(xmlOrBlkText);
+          const { payload, payloadError, strippedText: st } = peelExtensionsComment(xmlOrBlkText);
+          if (payloadError) throw payloadError;
           strippedText = st || xmlOrBlkText;
 
           if (payload && payload.processor && typeof switchProcessorAndReloadToolbox === 'function'){
@@ -7790,9 +8550,14 @@
           Blockly.Xml.domToWorkspace(xml, demoWorkspace);
         }
         rememberProjectSaveName(filename);
+        window.ESPIDE_TELEMETRY?.projectOpened(options?.projectType || 'user', options?.exampleId || '');
+        return true;
       }catch(err){
         if (options && options.rethrow) throw err;
-        if (typeof show_modal_message === 'function') show_modal_message(t('errors.projectLoadFailedTitle'), String(err && err.message || err));
+        showImportDiagnostic("project", err, xmlOrBlkText, filename);
+        return false;
+      }finally{
+        window.ESPIDE_TELEMETRY?.endProgrammaticEdit();
       }
     };
 
@@ -8432,6 +9197,88 @@
     #swal-root .swal2-styled.swal2-confirm:hover,
     #swal-root .swal2-styled.swal2-cancel:hover {
       background: var(--button-hover);
+    }
+
+    /* Welcome-style dialog with compact action buttons matching the add-on manager. */
+    #swal-root .run-connect-popup {
+      width: min(440px, calc(100vw - 24px));
+      padding: 0 0 18px;
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      background: var(--dialog-bg);
+      color: var(--ui-text);
+      box-shadow: 0 16px 40px var(--ui-shadow);
+    }
+    #swal-root .run-connect-popup .swal2-title {
+      padding: 22px 24px 0;
+      color: var(--ui-text);
+      font-size: 24px;
+    }
+    /* Keep SweetAlert's native icon animations within the compact dialogs. */
+    #swal-root .run-connect-popup .swal2-icon {
+      margin: 20px auto 0;
+    }
+    /* Preserve the RESET / firmware line break from the localized plain text. */
+    #swal-root .repl-diagnostic-popup .swal2-html-container {
+      white-space: pre-line;
+    }
+    #swal-root .repl-diagnostic-popup .run-connect-actions .swal2-styled {
+      flex-basis: 100%;
+    }
+    #swal-root .run-connect-popup .swal2-html-container {
+      margin: 12px 20px 0;
+      color: var(--ui-text-muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    #swal-root .run-connect-actions {
+      width: calc(100% - 40px);
+      gap: 12px;
+      margin: 20px auto 0;
+    }
+    #swal-root .run-connect-actions .swal2-styled {
+      flex: 1 1 144px;
+      min-height: 38px;
+      margin: 0;
+      padding: 4px 12px;
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      background: var(--ui-bg-input);
+      color: var(--nm-text-color, var(--ui-text));
+      box-shadow: none;
+      font-family: Geneva, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    #swal-root .run-connect-button-content {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    #swal-root .run-connect-button-content img {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+    #swal-root .run-connect-actions .swal2-styled:hover,
+    #swal-root .run-connect-actions .swal2-styled:focus-visible {
+      background: var(--ui-hover);
+      border-color: var(--ui-border-soft);
+      outline: none;
+    }
+    #swal-root .run-connect-actions .swal2-cancel {
+      flex-basis: 100%;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-color: transparent;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 400;
     }
 
     /* Bluetooth settings dialog (SweetAlert custom content). */
@@ -9193,6 +10040,7 @@
         <option value="en" data-i18n="app.languageOptionEn">English</option>
         <option value="cs" data-i18n="app.languageOptionCs">Czech</option>
         <option value="de" data-i18n="app.languageOptionDe">German</option>
+        <option value="es" data-i18n="app.languageOptionEs">Español</option>
       </select>
     </div>
     <div style="margin: 2px 2px; width: 98%; display:flex; align-items:center; gap:8px;height: 36px">
@@ -10387,9 +11235,13 @@
             if (remainingStartupTime(deadline) <= 0) throw new Error('SW registration timeout');
 
             const activeVersion = await getActiveSwVersion();
+            const registeredActiveVersion = !activeVersion && reg.active && reg.active.state === 'activated' ?
+              await getWorkerVersion(reg.active) : null;
+            const previousVersion = activeVersion || registeredActiveVersion;
+            startupMetrics.setType(previousVersion ?
+              (previousVersion === SW_EXPECTED_VERSION ? 'repeat_load' : 'update') : 'first_load');
             if (activeVersion === SW_EXPECTED_VERSION) return true;
-            if (!activeVersion && reg.active && reg.active.state === 'activated' &&
-                (await getWorkerVersion(reg.active)) === SW_EXPECTED_VERSION) return true;
+            if (registeredActiveVersion === SW_EXPECTED_VERSION) return true;
 
             const cmp = compareSwVersionTags(activeVersion, SW_EXPECTED_VERSION);
             if (activeVersion && cmp > 0) {
@@ -10402,6 +11254,7 @@
               const reloadKey = 'espide-newer-sw-reload';
               if (sessionStorage.getItem(reloadKey) !== activeVersion) {
                 sessionStorage.setItem(reloadKey, activeVersion);
+                startupMetrics.beforeReload(activeVersion.slice(SW_CACHE_PREFIX.length));
                 window.location.reload();
                 return new Promise(() => {});
               }
@@ -10415,12 +11268,14 @@
             sessionStorage.removeItem('espide-newer-sw-reload');
             if (activeVersion && activeVersion !== SW_EXPECTED_VERSION) {
               // Aktualizace probehla pod loadingem; teprve ted nacteme konzistentni UI.
+              startupMetrics.beforeReload();
               window.location.reload();
               return new Promise(() => {});
             }
             return true;
         }
 
+        startupMetrics.beginSw();
         window.__espideSwStartupReady = withTimeout(
           synchronizeServiceWorker(),
           SW_STARTUP_TIMEOUT_MS,
@@ -10431,8 +11286,15 @@
             console.warn('SW startup flow failed; continuing with the active version.', e);
             setLoadingText('loading.startup');
             return false;
+        }).then((ok) => {
+            startupMetrics.endSw(ok);
+            return ok;
         });
+      } else {
+        startupMetrics.setType('no_service_worker');
       }
+    } else {
+      startupMetrics.setType('electron');
     }
 
 

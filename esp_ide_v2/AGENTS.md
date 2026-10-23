@@ -67,6 +67,10 @@ Apply these rules to `esp_ide_v2` and to ESP IDE add-ons in `../addons`.
 ### PWA and static assets
 
 - Any new or changed startup/offline asset requires a Service Worker review in `sw.js`: update the applicable precache lists, then bump `APP_VERSION` in `index.html` as part of the same intentional cache invalidation. New deployment files must also be explicitly tracked.
+- Read `ASSET_PACKS.md` before changing packaged assets, `tools/build-asset-packs.mjs`, `asset-packs.json`, either `.pak`, or the asset-pack paths in `sw.js`. It is the authoritative format, runtime, fallback, versioning, deployment, and verification guide.
+- `media.pak` is built recursively from PNG/GIF/SVG files under `media/`; `display_designer.pak` is built recursively from MFNT/PNG files under `js/display_designer/`. Keep every original file deployed because package and index failures fall back to the original URLs.
+- Build with `node tools/build-asset-packs.mjs`; verify without writes with `node tools/build-asset-packs.mjs --check`. The build also regenerates `asset-packs.json` and only the marked `ASSET_PACK_FALLBACK_PATHS` block in `sw.js`; never hand-edit that generated block or a `.pak` file.
+- A packaged-asset change requires rebuilding, reviewing all generated outputs, bumping `APP_VERSION`, and running `node --test js/asset_packs.test.cjs js/service_worker_startup.test.cjs` plus the normal local suite. The new cache may complete through package extraction or original-URL fallback, but must reject the update if either route leaves an asset missing.
 - For PWA claims, distinguish static manifest/precache inspection from a real browser test. A proper deployed check covers initial load, hard reload/update, normal reload, offline reload, and usable phone/tablet viewport behavior.
 
 ### Add-ons and binary data

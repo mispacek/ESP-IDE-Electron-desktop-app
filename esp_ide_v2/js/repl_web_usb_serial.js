@@ -12,6 +12,7 @@ if (typeof window !== 'undefined') {
     "repl.usb.noPortSelected": "Connect error: No port selected.",
     "repl.usb.openFailed": "Connect error: The selected serial port cannot be opened.",
     "repl.usb.connectError": "Connect error: {error}",
+    "repl.usb.replNotConfirmed": "Could not confirm the MicroPython REPL.",
     "repl.usb.disconnected": "Device disconnected.",
     "repl.usb.disconnectError": "Disconnect error: {error}",
     "repl.usb.notConnected": "Device is not connected.",
@@ -44,8 +45,9 @@ function asBytes(x){
 
 
 class MicroPythonSerial {
-  constructor(terminal) {
+  constructor(terminal, { connectReplTimeoutMs = 3000 } = {}) {
     this.terminal = terminal; // instance xterm.js
+    this.connectReplTimeoutMs = connectReplTimeoutMs; // wait for >>> after the existing stop sequence
     this.port = null;
     this.reader = null;
     this.writer = null;
@@ -62,7 +64,13 @@ class MicroPythonSerial {
 
 
   async connect() {
+    const previousFmEnabled = this.fm_buf_enabled;
     try {
+      // Discard old replies before the port chooser; collect only this connection.
+      this.rawResponseBuffer = "";
+      this.fmClear();
+      this.inRawMode = false;
+      this.fm_buf_enabled = true;
       // Ask the user to select a device
       this.port = await navigator.serial.requestPort();
       
@@ -78,18 +86,29 @@ class MicroPythonSerial {
       this.keepReading = true;
       this.readLoop();
 
-      this.terminal.write('\x1b[32m' + replT("repl.usb.connected") + '\x1b[m');
-      //await mpSerial.sendData('\r\n');
       await this.sendData("\r\x03"); // Ctrl-C
       await delay(100);
       await this.sendData("\r\x03"); // Ctrl-C
       await delay(20);
       await this.sendData("\r\x03\r"); // Ctrl-C
       await delay(100);
+      // Print the USB status before unmuting the banner, leaving >>> as the last line.
+      this.terminal.writeln('\x1b[32m' + replT("repl.usb.connected") + '\x1b[m');
       this.mute_terminal = false;
       await this.sendData("\x02"); // Ctrl-B
       await delay(50);
-      
+
+      // Reuse received data: no probe commands and no extra wait if REPL is ready.
+      const deadline = Date.now() + this.connectReplTimeoutMs;
+      while (!this.fm_in_buffer.includes(">>>") && Date.now() < deadline) {
+        await delay(Math.min(50, deadline - Date.now()));
+      }
+      if (!this.fm_in_buffer.includes(">>>")) {
+        const error = new Error(replT("repl.usb.replNotConfirmed"));
+        error.code = "USB_REPL_NOT_CONFIRMED";
+        throw error;
+      }
+      return true;
     } catch (error) {
       console.error("Connect error:", error);
       this.mute_terminal = false;
@@ -103,12 +122,15 @@ class MicroPythonSerial {
         this.terminal.writeln("**" + replT("repl.usb.connectError", { error: error.message }) + "**");
       }
       
-      this.mute_terminal = false;
-      this.reader = null;
-      this.writer = null;
-      this.disconnect();
-      this.port = null; // prevent reuse of a stale object
-
+      // Release stream locks before closing the port, including failed REPL checks.
+      await this.disconnect();
+      this.rawResponseBuffer = "";
+      this.fmClear();
+      // Only a dismissed picker is a cancellation; opening/REPL failures reach the UI.
+      if (error.name === 'NotFoundError' || /No port selected by the user/i.test(error.message)) return false;
+      throw error;
+    } finally {
+      this.fm_buf_enabled = previousFmEnabled;
     }
   }
 
@@ -188,7 +210,7 @@ class MicroPythonSerial {
     }
 
   // Send a command, append a newline when missing
-  async sendCommand(command) {
+  async sendCommand(command, { throwOnError = false } = {}) {
     try {
       if (!this.writer) throw new Error(replT("repl.usb.notConnected"));
       if (!command.endsWith("\n")) command += "\r\n";
@@ -197,6 +219,7 @@ class MicroPythonSerial {
     } catch (error) {
       console.error("Command send error:", error);
       this.terminal.writeln("**" + replT("repl.usb.sendCommandError", { error: error.message }) + "**");
+      if (throwOnError) throw error;
     }
   }
 
@@ -223,6 +246,8 @@ class MicroPythonSerial {
       await this.sendData("\r\x02"); // Ctrl-B to exit raw REPL
       await new Promise(resolve => setTimeout(resolve, 20));
 
+      // Accept only the response to this attempt, never a previous raw REPL banner.
+      this.rawResponseBuffer = "";
       this.inRawMode = true;
       await this.sendData("\r\x01"); // Ctrl-A
       let startTime = Date.now();
@@ -231,12 +256,18 @@ class MicroPythonSerial {
         await new Promise(resolve => setTimeout(resolve, 100));
       }
       if (!this.rawResponseBuffer.includes("raw REPL")) {
-        throw new Error(replT("repl.usb.rawEnterFailed"));
+        const error = new Error(replT("repl.usb.rawEnterFailed"));
+        error.code = "USB_REPL_NOT_CONFIRMED";
+        throw error;
       }
       //this.terminal.writeln("**Entered raw REPL mode.**");
     } catch (error) {
+      // Stop callers before they send file data; silence is not proof of missing firmware.
+      this.inRawMode = false;
+      this.rawResponseBuffer = "";
       console.error("Raw REPL enter error:", error);
       this.terminal.writeln("**" + replT("repl.usb.rawEnterError", { error: error.message }) + "**");
+      throw error;
     }
   }
 
@@ -395,6 +426,8 @@ async sendFile(filename, content, init = false) {
     
     this.terminal.writeln("");
   } catch (error) {
+    const bar = document.getElementById("myProgress");
+    if (bar) { bar.style.opacity = 0; bar.style.width = "0%"; }
     console.error("File send error:", error);
     this.terminal.writeln("**" + replT("repl.usb.sendFileError", { error: error.message }) + "**");
     throw error;

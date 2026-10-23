@@ -5,6 +5,7 @@ import {
   captureFilesystem,
   diffFilesystem,
   emptyOverlay,
+  migrateFilesystemOverlay,
   normaliseOverlay,
   overlaysEqual,
   pruneEmscriptenFilesystem,
@@ -142,6 +143,40 @@ for (const extension of ['raw', 'mpy', 'mfnt', 'dat']) {
 assert.ok(overlaysEqual(overlay, normaliseOverlay(structuredClone(overlay))));
 assert.ok(overlaysEqual(emptyOverlay(), diffFilesystem(base, captureFilesystem(createDistribution()))));
 
+const releaseOverlay = diffFilesystem(base, captureFilesystem(changed));
+const nextDistribution = createDistribution();
+nextDistribution.writeFile('/boot.py', new TextEncoder().encode("print('new factory boot')\n"));
+nextDistribution.writeFile('/lib/new-release.py', new Uint8Array([2, 0, 2, 6]));
+const nextBase = captureFilesystem(nextDistribution);
+const migrated = migrateFilesystemOverlay(releaseOverlay, {
+  previousBaseVersion: 'release-1',
+  currentBaseVersion: 'release-2',
+  previousDistributionPaths: base.files.map((file) => file.path),
+  currentDistributionSnapshot: nextBase,
+});
+assert.equal(migrated.migrated, true);
+assert.ok(!migrated.overlay.deleted.includes('/main.py'));
+assert.ok(!migrated.overlay.files.some((file) => file.path === '/boot.py'));
+assert.ok(migrated.overlay.files.some((file) => file.path === '/user/image.raw'));
+const bootBackup = migrated.backups.find((entry) => entry.source === '/boot.py');
+assert.ok(bootBackup?.backup.startsWith('/.simulator-backup/release-1/'));
+const migratedFilesystem = createDistribution();
+migratedFilesystem.writeFile('/boot.py', new TextEncoder().encode("print('new factory boot')\n"));
+migratedFilesystem.writeFile('/lib/new-release.py', new Uint8Array([2, 0, 2, 6]));
+applyFilesystemOverlay(migratedFilesystem, migrated.overlay);
+assert.equal(new TextDecoder().decode(migratedFilesystem.readFile('/boot.py')), "print('new factory boot')\n");
+assert.equal(new TextDecoder().decode(migratedFilesystem.readFile(bootBackup.backup)), "print('user boot')\n");
+assert.deepEqual(migratedFilesystem.readFile('/user/image.raw'), new Uint8Array([0, 255, 1, 128]));
+
+const unchangedRelease = migrateFilesystemOverlay(migrated.overlay, {
+  previousBaseVersion: 'release-2',
+  currentBaseVersion: 'release-2',
+  previousDistributionPaths: nextBase.files.map((file) => file.path),
+  currentDistributionSnapshot: nextBase,
+});
+assert.equal(unchangedRelease.migrated, false);
+assert.ok(overlaysEqual(unchangedRelease.overlay, migrated.overlay));
+
 const factoryReset = createDistribution();
 applyFilesystemOverlay(factoryReset, emptyOverlay());
 assert.deepEqual(captureFilesystem(factoryReset), base);
@@ -162,8 +197,10 @@ assert.match(worker, /filesystemPersistence/);
 
 const unavailableStore = new IndexedDbOverlayStore({ indexedDB: null });
 assert.equal(unavailableStore.available, false);
-assert.ok(overlaysEqual(await unavailableStore.load(), emptyOverlay()));
-await unavailableStore.save(overlay);
+const unavailableRecord = await unavailableStore.load();
+assert.ok(overlaysEqual(unavailableRecord.overlay, emptyOverlay()));
+assert.equal(unavailableRecord.baseVersion, null);
+await unavailableStore.save(overlay, { baseVersion: 'release-1', distributionPaths: ['/boot.py'] });
 await unavailableStore.clear();
 await unavailableStore.close();
 

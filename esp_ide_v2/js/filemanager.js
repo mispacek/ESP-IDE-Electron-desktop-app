@@ -368,8 +368,8 @@ async function handleDrop(e){
     const nested = await Promise.all(lists);
     const flat = nested.flat();
     if (!flat.length) return;
-    await uploadBatch(flat);              // same path as the button
-    await loadDirectoryContents(currentPath);
+    const result = await uploadBatch(flat); // same path as the button
+    if (!result.fail.length) await loadDirectoryContents(currentPath);
   } finally {
     uploadingBatch = false;
     statusRunning  = false;
@@ -395,7 +395,10 @@ function processFilesAndDirs(files, base){
   }
   const list = buildUploadList(tree, base);
   if (!list.length) return;
-  uploadBatch(list).then(()=> loadDirectoryContents(currentPath))
+  // A failed directory refresh must not overwrite the original upload error.
+  uploadBatch(list).then(result=>{
+    if (!result.fail.length) return loadDirectoryContents(currentPath);
+  })
                    .catch(err=> showError(fmT('fileManager.errors.uploadFailed', { error: String(err) })));
 }
 function buildUploadList(struct, base, out=[]){
@@ -450,6 +453,7 @@ async function uploadBatch(list){
   }
   uploadingBatch = false;
   finishBatchDialog(ok, fail);
+  return {ok, fail};
 }
 
 // Send file via dev.sendFile
@@ -1292,8 +1296,8 @@ async function open_block_editor(filename){
     }
 
     if (typeof window.__espideFM_openBlocksFromString === 'function'){
-      await window.__espideFM_openBlocksFromString(xmlText, filename);
-      if (typeof closeFM === 'function') closeFM();
+      const loaded = await window.__espideFM_openBlocksFromString(xmlText, filename);
+      if (loaded !== false && typeof closeFM === 'function') closeFM();
     } else {
       alert(fmT('fileManager.errors.loaderBlocksMissing'));
     }

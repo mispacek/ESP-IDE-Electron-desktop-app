@@ -1,3 +1,94 @@
+[22.10.2026] 2.1.34
+- Fixed Electron installation from older online add-on catalogs by relaying the actual record through postMessage without guessing the filename.
+- Direct USB connections in Electron now offer the MicroPython installer when no port is selected.
+- Aligned the release label to 2026-10-22-v2.1.34 and installer package version to 2.1.34.
+
+[20.10.2026] 2.1.33_beta
+- Fixed digital input code generation when a variable or expression supplies the GPIO number. Pull-up/pull-down configuration now runs at the block's position, including inside loops; reads reuse a cached Pin object keyed by the actual GPIO number and preserve the input configuration. Code generation for literal GPIO numbers is unchanged.
+- Added support for variable and expression pin numbers in ESP32, ESP32-C3, ESP32-S3, voltage measurement and RP2040 ADC blocks. ADC objects are created when first used and reused; dynamic reads apply the attenuation and resolution requested by each block. Existing value scaling and code generation for literal pin numbers are preserved.
+
+[20.10.2026] 2.1.32_beta
+- Added Spanish (Español): complete UI and Blockly language packs, including custom ESP blocks, Display Designer and Font Editor, the standalone image editor, language selection and offline caching. Translations use Czech as the primary meaning reference alongside English context, preserving keys, placeholders and technical identifiers.
+- Corrected English translations for RGB colour components, Z-axis labels, periodic and one-shot timers, RTC, motor drivers and gyroscope angular velocity. Aligned the Bluetooth name length label and simulator control information with Czech.
+
+[20.10.2026] 2.1.30_beta
+- Choosing USB from the Run connection dialog and then dismissing the port picker now offers the MicroPython installer or cancellation. The offer does not claim firmware is missing: the browser cannot distinguish an empty port list from normal cancellation. Retains the compact layout, SweetAlert information icon, themes and CZ/EN/DE translations. Direct USB connections, Bluetooth and successful connections are unchanged.
+
+[19.10.2026] 2.1.29_beta
+- Improved run and connection analytics: the original project/transport context survives disconnection, each attempt has at most one outcome, and errors distinguish preparation, backup, assets, upload and start. Device picker cancellations are separate from errors; a failed USB Run command write no longer reports success.
+- Added the first successful program submission per loaded page, diagnostic dialog choices and telemetry producer/schema labels. Prepared a revised daily GA4 report separating new data, auditing historical activation and reporting startup types while preserving previous data on query failures. Installing the report and checking GA4 event rules remain separate steps.
+
+[19.10.2026] 2.1.28_beta
+- editor_ready now distinguishes first installation, same-version repeat loads and updates. Added total startup time including the automatic update reload, Service Worker synchronization time and its outcome. The original ready_time_ms remains unchanged; measurement adds no network requests and does not alter caching or loading. Results are also available locally in the console.
+
+[19.10.2026] 2.1.27_beta
+- The Connect your device dialog now shows the standard animated SweetAlert information icon above its title, retaining the compact USB / Bluetooth and Cancel buttons.
+
+[19.10.2026] 2.1.26_beta
+- Updated diagnostic dialog wording: MicroPython communication error, a separate RESET recommendation, an explanation of the required firmware, and Install MicroPython. Updated Czech, English and German translations.
+
+[19.10.2026] 2.1.25_beta
+- The REPL recovery dialog now offers choosing another device, installing firmware, or closing. Reselection releases the previous USB/Bluetooth connection and reuses the normal connection flow. The same dialog also handles the existing Bluetooth raw REPL entry failure without changing BLE commands or timing.
+
+[19.10.2026] 2.1.24_beta
+- The USB connection message now appears on its own line before the MicroPython version. The >>> prompt remains the final console line without inserted status text; the communication sequence and REPL check are preserved.
+
+[19.10.2026] 2.1.23_beta
+- USB connection now checks for a fresh >>> prompt after the existing Ctrl+C / Ctrl+B sequence without additional commands. Buffers are cleared before port selection; connectReplTimeoutMs configures the REPL wait (3000 ms by default). An unconfirmed REPL releases the port and shows RESET / firmware installation guidance with the native animated SweetAlert warning.
+
+[19.10.2026] 2.1.22_beta
+- An unconfirmed USB raw REPL entry now stops the transfer immediately and offers a physical reset recommendation or the existing firmware installer. Stale REPL responses are discarded; successful communication adds no commands or waits. Later timeouts remain transfer errors, not evidence that MicroPython is missing.
+
+[19.10.2026] 2.1.21_beta
+- USB and Bluetooth buttons together fill the same width as Cancel, preserving their compact height and approved hover styling.
+
+[19.10.2026] 2.1.20_beta
+- USB and Bluetooth connection-dialog buttons are more compact (38 px high, 24 px icons) and reuse the add-on manager background and clearer hover/focus styling.
+
+[19.10.2026] 2.1.19_beta
+- The compact connection dialog now matches the welcome screen: neutral colors, concise instructions and equal USB / Bluetooth buttons with the existing icons. Removed the large info icon and updated Czech, English and German text.
+
+[19.10.2026] 2.1.18_beta
+- The USB button uses the item_usb_disconnected.png icon.
+- Connection buttons in the Run dialog now reuse the existing USB and Bluetooth icons from the new menu, preserving localized labels and theme support.
+
+[19.10.2026] 2.1.16_beta
+- Running without a connected device now opens a clear dialog with direct USB or Bluetooth connection actions, according to processor and browser support. The dialog uses the standard animated SweetAlert info icon and supports light/dark themes and Czech, English and German; after connecting, the user presses Run again.
+- Normal connection reminders and user choices are tracked separately (run_connect_prompt / run_connect_choice), without counting as run_attempt or run_error. Diagnostics for an unready simulator are preserved.
+
+[02.10.2026] 2.1.15_beta
+- Rebuilt media.pak with the current welcome-screen icon. Updated the package manifest and offline cache version so the new icon also loads in the PWA.
+
+[26.09.2026] 2.1.12_beta
+- A localized welcome screen now appears on the very first launch, offering a blinking LED example, the complete PONG project, or a fresh project. Both examples use the built-in simulator and require no connected development board.
+- The welcome screen can later be reopened from the end of the Project menu. It has a dedicated icon, real previews, a flat background without the decorative stripe, a subtler close button, and full light and dark theme support.
+- Choosing a fresh project preserves the two default program blocks, matching a newly loaded page.
+- The previews and new icon are included in media.pak, asset-packs.json, and the generated Service Worker fallback list; the original PNG files are used if the package fails.
+- Added the single welcome_choice telemetry event for the user's first choice; manually reopening the screen later does not send it again.
+- The PONG example was updated and its Czech counterpart was fully localized, including variable names, labels, and block comments.
+
+[22.09.2026] 2.1.8_beta
+- The new menu now waits behind the loading screen until the Service Worker finishes preparing its assets. Original files remain the safe fallback after a package failure; project URLs, Simulator, and Electron are unchanged.
+
+[22.09.2026] 2.1.7_beta
+- At build time, 175 small PNG, GIF, SVG, and MFNT assets are grouped into media.pak and display_designer.pak while the application continues to use their original URLs.
+- The Service Worker validates SHA-256 hashes, manifests, offsets, lengths, and MIME types, then stores the extracted files in the versioned offline cache using cache-first delivery.
+- If an index or package is missing or corrupt, the original files are used automatically. An incomplete new cache is never activated, preserving the previous working version.
+- Added a deterministic build script, a read-only check mode, and regression tests for binary fidelity, MIME types, and every fallback path.
+
+[21.09.2026] 2.1.6_beta
+- Expanded Google Analytics product telemetry with state milestones for editor readiness, the first edit, opening a project or example, running a program, connecting a device, and saving a project.
+- A new activation milestone identifies a user who actually edits a project and then runs it successfully in the simulator or on a device.
+- Run events distinguish the simulator from physical hardware, the active transport, and a normalized error category; editor load performance is also grouped into under 3 s, 3–8 s, and over 8 s.
+- Telemetry does not send source code, private filenames, error contents, or device identifiers. Sending is asynchronous, disabled in Electron, and respects a stored analytics opt-out.
+- Public example projects can be compared by their catalog ID, while automatic project loading is not counted as a manual edit.
+
+[05.09.2026] 2.1.1_beta
+- On the first launch without a saved preference, ESP IDE opens in English; the ?lang=cs parameter still explicitly selects Czech.
+- The loading screen and shared-project loading dialog now have Czech, English, and German fallbacks directly in the HTML, so a translation key is never shown on a slow connection.
+- Simulator Lite receives the same APP_VERSION through the Worker and virtual filesystem; a new release refreshes shipped files, preserves user files, and backs up conflicting edits.
+- ESP IDE isolation now uses the WebKit-compatible COEP require-corp policy so live inputs in Bluefy can use SharedArrayBuffer.
+
 [01.09.2026] 2.1.0_beta
 - Added a Games category to the Examples menu with Dodge 3 Lanes, Flappy Bird, Pong, Arkanoid, and Space Invaders.
 - All five games are available in both Czech and complete English versions while preserving their logic, wiring, bitmaps, and comments.

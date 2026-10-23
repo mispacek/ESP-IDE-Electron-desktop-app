@@ -14,6 +14,7 @@ const [
     diffFilesystem,
     emptyOverlay,
     HIDDEN_RUNTIME_ROOTS,
+    migrateFilesystemOverlay,
     overlayForTransfer,
     overlaysEqual,
     pruneEmscriptenFilesystem,
@@ -79,6 +80,8 @@ let externallyDrivenPins = new Set();
 let baseFilesystemSnapshot = null;
 let lastPublishedOverlay = emptyOverlay();
 let lastOverlayPublish = 0;
+let filesystemBaseVersion = MODULE_VERSION || 'standalone';
+let filesystemDistributionPaths = [];
 
 const OUTPUT_INTERVAL_MS = 50;
 const MAX_PENDING_OUTPUT_CHARS = 32768;
@@ -536,14 +539,14 @@ function createHardwareBridge() {
   };
 }
 
-async function readText(url) {
-  const response = await fetch(url, { cache: 'force-cache' });
+async function readText(url, cacheMode = 'force-cache') {
+  const response = await fetch(url, { cache: cacheMode });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}: ${url}`);
   return textDecoder.decode(await response.arrayBuffer());
 }
 
-function writeModuleFromUrl(url, path) {
-  return readText(url).then((source) => {
+function writeModuleFromUrl(url, path, cacheMode) {
+  return readText(url, cacheMode).then((source) => {
     installTextModule(mp, path, source);
   });
 }
@@ -570,10 +573,14 @@ function publishFilesystemOverlay(force = false) {
   const current = captureFilesystem(mp.FS);
   const overlay = diffFilesystem(baseFilesystemSnapshot, current);
   lastOverlayPublish = performance.now();
-  if (overlaysEqual(overlay, lastPublishedOverlay)) return;
+  if (!force && overlaysEqual(overlay, lastPublishedOverlay)) return;
   lastPublishedOverlay = cloneOverlay(overlay);
   const outgoing = overlayForTransfer(overlay);
-  post('filesystem-overlay', { overlay: outgoing.overlay }, outgoing.transfer);
+  post('filesystem-overlay', {
+    overlay: outgoing.overlay,
+    baseVersion: filesystemBaseVersion,
+    distributionPaths: filesystemDistributionPaths,
+  }, outgoing.transfer);
 }
 
 function maybePublishFilesystemOverlay() {
@@ -582,6 +589,8 @@ function maybePublishFilesystemOverlay() {
 
 async function initialise(message) {
   vmState = 'BOOTING';
+  const distributionCacheMode = message.refreshDistribution ? 'reload' : 'force-cache';
+  filesystemBaseVersion = String(message.cacheVersion || MODULE_VERSION || 'standalone');
   signals = new Int32Array(message.signals);
   const hasSharedHttpBuffer = typeof SharedArrayBuffer !== 'undefined'
     && message.httpBuffer instanceof SharedArrayBuffer;
@@ -627,13 +636,13 @@ async function initialise(message) {
   pruneEmscriptenFilesystem(mp.FS);
 
   mp.registerJsModule('simhw', createHardwareBridge());
-  await writeModuleFromUrl(MACHINE_URL, '/lib/machine.py');
-  await writeModuleFromUrl(COMPAT_URL, '/lib/_simulator_wasm_compat.py');
-  await writeModuleFromUrl(NEOPIXEL_URL, '/lib/neopixel.py');
-  await writeModuleFromUrl(NETWORK_URL, '/lib/network.py');
-  await writeModuleFromUrl(NTPTIME_URL, '/lib/ntptime.py');
-  await writeModuleFromUrl(DHT_URL, '/lib/dht.py');
-  await writeModuleFromUrl(UREQUESTS_URL, '/lib/urequests.py');
+  await writeModuleFromUrl(MACHINE_URL, '/lib/machine.py', distributionCacheMode);
+  await writeModuleFromUrl(COMPAT_URL, '/lib/_simulator_wasm_compat.py', distributionCacheMode);
+  await writeModuleFromUrl(NEOPIXEL_URL, '/lib/neopixel.py', distributionCacheMode);
+  await writeModuleFromUrl(NETWORK_URL, '/lib/network.py', distributionCacheMode);
+  await writeModuleFromUrl(NTPTIME_URL, '/lib/ntptime.py', distributionCacheMode);
+  await writeModuleFromUrl(DHT_URL, '/lib/dht.py', distributionCacheMode);
+  await writeModuleFromUrl(UREQUESTS_URL, '/lib/urequests.py', distributionCacheMode);
 
   mp.runPython(`
 import sys
@@ -646,12 +655,25 @@ import _simulator_wasm_compat
   const fsBase = new URL(message.fsBase, self.location.href).href;
   const files = await loadFilesList(mp, {
     baseUrl: fsBase,
-    cacheVersion: message.cacheVersion || MODULE_VERSION,
+    cacheVersion: filesystemBaseVersion,
+    cacheMode: distributionCacheMode,
     onFile: (entry) => post('file-loaded', entry),
   });
   baseFilesystemSnapshot = captureFilesystem(mp.FS);
+  filesystemDistributionPaths = baseFilesystemSnapshot.files.map((file) => file.path);
   try {
-    lastPublishedOverlay = applyFilesystemOverlay(mp.FS, message.filesystemOverlay || emptyOverlay());
+    const migration = migrateFilesystemOverlay(message.filesystemOverlay || emptyOverlay(), {
+      previousBaseVersion: message.filesystemBaseVersion,
+      currentBaseVersion: filesystemBaseVersion,
+      previousDistributionPaths: message.filesystemDistributionPaths,
+      currentDistributionSnapshot: baseFilesystemSnapshot,
+    });
+    lastPublishedOverlay = applyFilesystemOverlay(mp.FS, migration.overlay);
+    if (migration.backups.length) {
+      post('persistence-warning', {
+        text: `Aktualizace simulátoru zazálohovala ${migration.backups.length} upravených distribučních souborů do /.simulator-backup.`,
+      });
+    }
   } catch (error) {
     lastPublishedOverlay = emptyOverlay();
     post('persistence-error', { text: error?.message || String(error) });
@@ -670,6 +692,7 @@ import _simulator_wasm_compat
   replPromptTail = '>>> ';
   flushStdout(true);
   flushStderr(true);
+  publishFilesystemOverlay(true);
   post('ready', {
     protocolVersion: PROTOCOL_VERSION,
     runtimeVersion: RUNTIME_VERSION,
@@ -679,7 +702,6 @@ import _simulator_wasm_compat
     bytes: files.bytes,
     signalSlots: SIGNAL_SLOTS,
   });
-  publishFilesystemOverlay(true);
   vmState = 'READY';
 }
 
