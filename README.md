@@ -13,12 +13,13 @@ copies. A build never checks out or downloads a second ESP IDE repository.
 ## What is included
 
 - Blockly and text-based MicroPython editing for ESP and RP2 boards.
+- Block-by-block debugging and configurable dashboards for running programs.
 - Web Serial USB and Web Bluetooth connections through localized native
   picker windows.
 - Simulator Lite running locally in a Worker with WebAssembly and
   `SharedArrayBuffer` isolation.
 - English as the first-run desktop default when no saved language exists;
-  later English, Czech or German choices are persisted in local storage.
+  the editor saves later choices of English, Czech, German or Spanish.
 - One-time migration of settings from older `file://` desktop builds.
 - Windows NSIS, Linux AppImage/DEB and macOS DMG/ZIP packaging.
 
@@ -26,6 +27,57 @@ The core editor and simulator assets are local. Sharing, the firmware and
 add-on catalog, documentation links and some telemetry still use `espide.eu`
 when those features are opened. This is therefore an offline-capable desktop
 build, not a fully air-gapped distribution.
+
+## Debugging a Blockly program
+
+Open **Program debugging** to highlight the block that is running. Choose
+**Immediate** to follow execution at its normal pace, or add a delay of
+100 ms to 1 s per block to make a loop or branch easier to follow.
+
+- For a **breakpoint**, mark the block before starting the program. Execution
+  pauses just before that block. Inspect the global variables, then choose
+  **Next block** to step once or **Continue** to resume.
+- For a **tracepoint**, mark a block to see a snapshot of its variables each
+  time execution reaches it. The program keeps running. The debug panel
+  highlights changed values and shows their previous values.
+
+Debugging works over USB, Bluetooth and WebREPL, and in Simulator Lite.
+
+## Building a live dashboard
+
+Add the **Dashboard** block from **Program** to a loop so the running program
+services the panel. Open the panel from the block or the **Device** menu.
+Define signals for the values you want to read or write, then drag widgets
+onto the grid. For example, plot a measured speed on a chart and bind a slider
+to the target-speed variable to adjust it while the program runs.
+
+Displays can read expressions. Controls write to variables. Several widgets
+can share a signal, and the project saves their layout. The panel can float
+over the editor, and you can close and reopen it while the program runs.
+Export or import a layout as `.espdash.json`.
+
+On a physical board, the program needs `espide_dashboard.py` in the firmware
+or in `/lib`. The panel uses the active USB, Bluetooth or WebREPL connection.
+Simulator Lite includes the library and uses shared memory for live updates.
+In the simulator, you can use block highlighting and slowdown alongside the
+dashboard. Close the dashboard session before using breakpoints or tracepoints.
+
+## Selected fixes through 2.1.113
+
+- **Text editor** — Resizing the terminal keeps the last lines of code visible.
+  Dragging the divider also triggers fewer layout updates.
+- **Debugger** — Split messages are reassembled, and stale or incomplete
+  variable snapshots no longer replace the last complete set of values.
+- **Dashboard** — Moving the floating panel no longer makes it grow. Sliders
+  now use the configured decimal precision when values arrive from the device.
+- **Simulator** — The IDE detects mismatched frame and Worker versions at
+  startup and checks breakpoint support before starting a debug session.
+  The Simulator toolbox now includes the Dashboard block under **Program**.
+- **Desktop add-ons** — Installing or reinstalling from the catalog preserves
+  the add-on ID and metadata, including pin defaults.
+
+See the bundled IDE release history in [English](esp_ide_v2/changelog_en.txt)
+or [Czech](esp_ide_v2/changelog_cs.txt) for the full version-by-version list.
 
 ## Repository layout
 
@@ -76,7 +128,7 @@ rules embedded in the DEB post-install script.
 
 Requirements:
 
-- Node.js 20 or newer and npm.
+- Node.js 22.12.0 or newer and npm.
 - Windows, Linux or macOS for running the desktop shell.
 - A macOS runner for a real macOS build and a Linux runner for Linux packages.
 
@@ -109,14 +161,16 @@ temporary profile and verifies that the protected local server starts.
 
 ```bash
 npm run dist:win       # Windows NSIS, x64 and ia32
+npm run dist:store     # Microsoft Store APPX, x64
 npm run dist:linux     # Linux AppImage and DEB, x64
 npm run dist:mac       # macOS universal DMG and ZIP
 ```
 
 All artifacts are written to `dist/` and use the form
 `ESP_IDE_<release-date>-v<version>_<platform>_<arch>.<extension>`.
-The current release is `2026-10-22-v2.1.34`; npm and native package metadata
-use the semantic version `2.1.34`.
+The desktop package version is `2.1.113`. The artifact filename prefix in
+`package.json` is `ESP_IDE_2026-10-22-v`, and the bundled editor uses
+`2026-11-10-v2.1.113` as its asset cache version.
 
 GitHub Actions keeps the existing release flow: one checkout, `npm ci`, then
 the matching `dist:*` script on each runner. The workflow does not download a
