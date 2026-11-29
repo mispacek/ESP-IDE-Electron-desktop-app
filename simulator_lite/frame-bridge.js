@@ -1,8 +1,8 @@
 // Small postMessage bridge for embedding Simulator Lite in ESP IDE.
-// The simulator itself stays isolated in this document so its COOP/COEP
-// headers and SharedArrayBuffer do not become a requirement for the IDE page.
+// Breakpoints require cross-origin isolation in both this frame and its host.
 
 const BRIDGE_SOURCE = 'esp-simulator-lite';
+const PROTOCOL_VERSION = 3;
 const FRAME_SESSION = new URLSearchParams(location.search).get('session') || '';
 
 function parentOrigin() {
@@ -60,6 +60,16 @@ export function installFrameBridge(controller) {
           ? new TextDecoder().decode(await controller.readFile('/idecode'))
           : message.code;
         await controller.run(source);
+        respond(requestId, true);
+        return;
+      }
+      if (message.type === 'dashboard-write') {
+        controller.dashboardWrite(message.data);
+        respond(requestId, true);
+        return;
+      }
+      if (message.type === 'debug-command') {
+        controller.debugCommand(message.token, message.sequence, message.action);
         respond(requestId, true);
         return;
       }
@@ -139,7 +149,11 @@ export function installFrameBridge(controller) {
   window.addEventListener('message', onMessage);
   return {
     emit(detail) {
-      post({ type: 'event', detail });
+      // Identify the frame bridge as well as the Worker; either file may have
+      // been cached from an older deployment with different debug commands.
+      post({ type: 'event', detail: detail.type === 'ready'
+        ? {...detail, frameProtocolVersion: PROTOCOL_VERSION}
+        : detail });
     },
     destroy() {
       window.removeEventListener('message', onMessage);

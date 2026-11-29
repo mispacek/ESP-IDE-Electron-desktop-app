@@ -17,10 +17,10 @@
       'item_usb_disconnected', 'item_usb_connected', 'item_usb_error',
       'item_bluetooth_disconnected', 'item_bluetooth_connected', 'item_bluetooth_error',
       'item_webrepl_disconnected', 'item_webrepl_connected',
-      'item_filemanager', 'item_ble_settings', 'item_device_info',
+      'item_filemanager', 'item_dashboard', 'item_ble_settings', 'item_device_info',
       'item_reset', 'item_firmware', 'item_joystick',
       'item_language', 'item_theme', 'item_menu_type',
-      'item_auto_start_blocks',
+      'item_auto_start_blocks', 'debugging',
       'item_toolbox_icons', 'item_about', 'item_version', 'item_changelog'
     ],
     layouts: {
@@ -72,6 +72,7 @@
     'newMenu.disconnectWebREPL': 'Odpojit WebREPL',
     'newMenu.reconnectWebREPL': 'Znovu připojit WebREPL',
     'newMenu.fileManager': 'Správce souborů',
+    'newMenu.dashboard': 'Dashboard',
     'newMenu.btSettings': 'Bluetooth nastavení',
     'newMenu.joystick': 'Bluetooth joystick',
     'newMenu.deviceInfo': 'Informace o zařízení',
@@ -87,6 +88,14 @@
     'newMenu.backupNever': 'Nikdy',
     'newMenu.backupUsb': 'Jen přes USB',
     'newMenu.backupAlways': 'Vždy',
+    'newMenu.debugMode': 'Ladění programu',
+    'newMenu.debugOff': 'Vypnuto',
+    'newMenu.debugTrace': 'Okamžité',
+    'newMenu.debugSlow': 'Blok/500ms',
+    'newMenu.debugSlow100': 'Blok/100ms',
+    'newMenu.debugSlow250': 'Blok/250ms',
+    'newMenu.debugSlow1000': 'Blok/1s',
+    'newMenu.debugHint': 'Použije se při dalším nahrání blokového programu přes USB, Bluetooth, WebREPL nebo do simulátoru.',
     'newMenu.autostartDefault': 'Vždy spouštět kód po startu',
     'newMenu.autoStartProgramBlocks': 'Startovní programové bloky',
     'newMenu.toolboxIcons': 'Zobrazit ikony kategorií',
@@ -430,6 +439,9 @@
    * Builds an icon path for the new menu icon set.
    */
   function iconSrc(name) {
+    // Starter-block artwork contains labels, so use its native English export.
+    var language = (window.__espideI18n && window.__espideI18n.language) || document.documentElement.lang;
+    if (name === 'item_auto_start_blocks' && language === 'en') name += '_en';
     return 'media/new_menu/' + name + '.png';
   }
 
@@ -1520,6 +1532,10 @@
     fmItem.id = 'nm-dd-item-filemanager';
     dd.appendChild(fmItem);
 
+    var dashboardItem = makeItem('item_dashboard', 'newMenu.dashboard', function () { return safeCall(window.openDashboard); });
+    dashboardItem.id = 'nm-dd-item-dashboard';
+    dd.appendChild(dashboardItem);
+
     var bleSettingsItem = makeItem('item_ble_settings', 'newMenu.btSettings', function () { return safeCall(window.openBluetoothSettingsDialogFromMenu); });
     bleSettingsItem.id = 'nm-dd-item-ble-settings';
     if (shouldHideLegacyConnectRows()) bleSettingsItem.style.display = 'none';
@@ -1635,6 +1651,31 @@
     });
     dd.appendChild(makeSelectItem('item_save_esp', 'newMenu.backupMode', backupSel));
     state.controls.backup = backupSel;
+
+    var debugSel = document.createElement('select');
+    debugSel.id = 'nm-dd-debug-sel';
+    debugSel.setAttribute('data-nm-title-i18n', 'newMenu.debugHint');
+    debugSel.title = nmT('newMenu.debugHint');
+    [
+      { value: 'off', key: 'newMenu.debugOff' },
+      { value: 'trace', key: 'newMenu.debugTrace' },
+      { value: 'slow100', key: 'newMenu.debugSlow100' },
+      { value: 'slow250', key: 'newMenu.debugSlow250' },
+      { value: 'slow', key: 'newMenu.debugSlow' },
+      { value: 'slow1000', key: 'newMenu.debugSlow1000' }
+    ].forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.value;
+      opt.setAttribute('data-nm-i18n', item.key);
+      opt.textContent = nmT(item.key);
+      debugSel.appendChild(opt);
+    });
+    debugSel.value = window.ESPIDE_BLOCKLY_DEBUG?.getMode() || 'off';
+    debugSel.addEventListener('change', function () {
+      window.ESPIDE_BLOCKLY_DEBUG?.setMode(debugSel.value);
+    });
+    dd.appendChild(makeSelectItem('debugging', 'newMenu.debugMode', debugSel));
+    state.controls.debug = debugSel;
 
     dd.appendChild(makeSepItem());
 
@@ -2128,6 +2169,14 @@
       Array.from(state.controls.backup.options).forEach(function (opt) {
         var key = opt.getAttribute('data-nm-i18n');
         if (key) opt.textContent = nmT(key);
+      });
+    }
+
+    if (state.controls.debug) {
+      state.controls.debug.value = window.ESPIDE_BLOCKLY_DEBUG?.getMode() || 'off';
+      state.controls.debug.title = nmT('newMenu.debugHint');
+      Array.from(state.controls.debug.options).forEach(function (opt) {
+        opt.textContent = nmT(opt.getAttribute('data-nm-i18n'));
       });
     }
 

@@ -35,6 +35,13 @@ const worker = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
 const fsLoader = await readFile(new URL('../runtime/fs-loader.js', import.meta.url), 'utf8');
 const index = await readFile(new URL('../../esp_ide_v2/index.html', import.meta.url), 'utf8');
 
+// All bridge layers must agree before advertising the blocking debug mailbox.
+for (const source of [ideBridge, frameBridge, embed, worker]) {
+  assert.match(source, /const PROTOCOL_VERSION = 3;/);
+}
+assert.match(frameBridge, /frameProtocolVersion: PROTOCOL_VERSION/);
+assert.match(embed, /this\._emit\(\{type: 'error', code: error\.code, text: error\.message\}\)/);
+
 assert.match(ideBridge, /async restartRuntime\(\)[\s\S]*?await this\._request\('restart'\)[\s\S]*?catch[\s\S]*?_reloadFrame\(\)/);
 assert.match(ideBridge, /async resetForUpload\(\)\s*{\s*return this\.restartRuntime\(\)/);
 assert.match(ideBridge, /session: String\(this\.frameSession\)/);

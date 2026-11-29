@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: dashboard navigation keeps the cached offline IDE shell separate
+ok 1 - dashboard navigation keeps the cached offline IDE shell separate
+  ---
+  duration_ms: 12.6727
+  ...
+# Subtest: service-worker startup timeouts cover the 45 second precache
+ok 2 - service-worker startup timeouts cover the 45 second precache
+  ---
+  duration_ms: 0.2192
+  ...
+# Subtest: precache publishes versioned percentage-only progress
+ok 3 - precache publishes versioned percentage-only progress
+  ---
+  duration_ms: 0.5152
+  ...
+# Subtest: first visit defaults to English and startup fallbacks match language packs
+ok 4 - first visit defaults to English and startup fallbacks match language packs
+  ---
+  duration_ms: 1.535
+  ...
+# ASSET_PACK_FALLBACK media.pak Error: HTTP 404
+# Subtest: precache progress runs monotonically from zero to one hundred
+ok 5 - precache progress runs monotonically from zero to one hundred
+  ---
+  duration_ms: 26.3158
+  ...
+# Subtest: new menu waits for startup assets and still initializes after a failure
+ok 6 - new menu waits for startup assets and still initializes after a failure
+  ---
+  duration_ms: 0.5652
+  ...
+# Subtest: missing asset pack falls back to every original file
+ok 7 - missing asset pack falls back to every original file
+  ---
+  duration_ms: 17.9273
+  ...
+# ASSET_PACK_FALLBACK display_designer.pak Error: display_designer.pak checksum mismatch
+# ASSET_PACK_INDEX_FALLBACK Error: Asset-pack index HTTP 404
+# ASSET_PACK_FALLBACK media.pak Error: HTTP 404
+# Subtest: corrupt asset pack also falls back to every original file
+ok 8 - corrupt asset pack also falls back to every original file
+  ---
+  duration_ms: 19.9936
+  ...
+# Subtest: missing asset-pack index falls back to all generated original URLs
+ok 9 - missing asset-pack index falls back to all generated original URLs
+  ---
+  duration_ms: 11.2692
+  ...
+# PRECACHE_FAILED {
+#   timedOut: false,
+#   failures: [
+#     {
+#       status: 'rejected',
+#       reason: Error: media.pak fallback failed for 1 asset(s)
+#           at cacheAssetPack (evalmachine.<anonymous>:676:15)
+#           at async Promise.allSettled (index 1)
+#           at async precacheCurrentVersion (evalmachine.<anonymous>:705:21)
+#           at async runInstall (C:\\xampp\\htdocs\\esp_ide_v2\\js\\service_worker_startup.test.cjs:96:3)
+#           at async waitForActual (node:assert:875:5)
+#           at async Function.rejects (node:assert:996:25)
+#           at async TestContext.<anonymous> (C:\\xampp\\htdocs\\esp_ide_v2\\js\\service_worker_startup.test.cjs:253:3)
+#           at async Test.run (node:internal/test_runner/test:980:9)
+#           at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+#     }
+#   ]
+# }
+# Subtest: new service worker installation fails safely when pack and original both fail
+ok 10 - new service worker installation fails safely when pack and original both fail
+  ---
+  duration_ms: 16.6382
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 167.4378

@@ -1,0 +1,800 @@
+[1/5] JavaScript syntax, Blockly project and USB/BLE REPL tests
+TAP version 13
+# Subtest: asset-pack build outputs are current
+ok 1 - asset-pack build outputs are current
+  ---
+  duration_ms: 90.4348
+  ...
+# Subtest: asset packs round-trip every selected source file
+ok 2 - asset packs round-trip every selected source file
+  ---
+  duration_ms: 13.256
+  ...
+# Subtest: packed files are removed from individual precache and mfnt uses cache-first
+ok 3 - packed files are removed from individual precache and mfnt uses cache-first
+  ---
+  duration_ms: 1.5545
+  ...
+# Subtest: collects nested and shadow blocks through the live workspace API
+ok 4 - collects nested and shadow blocks through the live workspace API
+  ---
+  duration_ms: 0.943
+  ...
+# Subtest: built-in-only projects contain no add-ons
+ok 5 - built-in-only projects contain no add-ons
+  ---
+  duration_ms: 0.2769
+  ...
+# Subtest: selects exactly the add-ons that registered used blocks
+ok 6 - selects exactly the add-ons that registered used blocks
+  ---
+  duration_ms: 0.3624
+  ...
+# Subtest: tracks registrations made by a real newblk add-on
+ok 7 - tracks registrations made by a real newblk add-on
+  ---
+  duration_ms: 1.3017
+  ...
+# Subtest: a generator override makes an add-on a project dependency
+ok 8 - a generator override makes an add-on a project dependency
+  ---
+  duration_ms: 0.2211
+  ...
+# Subtest: used disabled add-ons are still selected as required dependencies
+ok 9 - used disabled add-ons are still selected as required dependencies
+  ---
+  duration_ms: 0.2348
+  ...
+# Subtest: missing sources and unknown custom blocks fail instead of producing incomplete projects
+ok 10 - missing sources and unknown custom blocks fail instead of producing incomplete projects
+  ---
+  duration_ms: 0.476
+  ...
+# Subtest: a failed runtime tracker keeps all available add-ons as a safe fallback
+ok 11 - a failed runtime tracker keeps all available add-ons as a safe fallback
+  ---
+  duration_ms: 0.1584
+  ...
+# Subtest: reintegrating an updated add-on removes ownership from its old source
+ok 12 - reintegrating an updated add-on removes ownership from its old source
+  ---
+  duration_ms: 0.3229
+  ...
+# Subtest: an add-on integration error blocks project export
+ok 13 - an add-on integration error blocks project export
+  ---
+  duration_ms: 0.3221
+  ...
+# Subtest: loads the initial Blockly locale between core and block definitions
+ok 14 - loads the initial Blockly locale between core and block definitions
+  ---
+  duration_ms: 2.1279
+  ...
+# Subtest: every stock BKY reference exists in each bundled locale
+ok 15 - every stock BKY reference exists in each bundled locale
+  ---
+  duration_ms: 7.2465
+  ...
+# Subtest: first-run welcome is localized, one-shot and uses the existing example loader
+ok 16 - first-run welcome is localized, one-shot and uses the existing example loader
+  ---
+  duration_ms: 4.6933
+  ...
+# Subtest: drop routing classifies project, add-on and text extensions case-insensitively
+ok 17 - drop routing classifies project, add-on and text extensions case-insensitively
+  ---
+  duration_ms: 2.4237
+  ...
+# Subtest: drop routing uses existing mode loaders and installs add-ons immediately
+ok 18 - drop routing uses existing mode loaders and installs add-ons immediately
+  ---
+  duration_ms: 2.683
+  ...
+# Subtest: document drop routing remains active in text mode without duplicate imports
+ok 19 - document drop routing remains active in text mode without duplicate imports
+  ---
+  duration_ms: 3.497
+  ...
+# Subtest: project diagnostics classify useful causes without echoing XML source
+ok 20 - project diagnostics classify useful causes without echoing XML source
+  ---
+  duration_ms: 3.1837
+  ...
+# Subtest: NEWBLK validation identifies the section that needs repair
+ok 21 - NEWBLK validation identifies the section that needs repair
+  ---
+  duration_ms: 2.0909
+  ...
+# Subtest: USB connect clears buffers before selection and preserves the stop sequence without extra waits
+ok 22 - USB connect clears buffers before selection and preserves the stop sequence without extra waits
+  ---
+  duration_ms: 3.6067
+  ...
+# Subtest: USB connect rejects an unconfirmed normal REPL ("") after 3 seconds
+ok 23 - USB connect rejects an unconfirmed normal REPL ("") after 3 seconds
+  ---
+  duration_ms: 1.5864
+  ...
+# Subtest: USB connect rejects an unconfirmed normal REPL ("ESP-ROM booting\\r\\n") after 3 seconds
+ok 24 - USB connect rejects an unconfirmed normal REPL ("ESP-ROM booting\\r\\n") after 3 seconds
+  ---
+  duration_ms: 1.2862
+  ...
+# Subtest: USB connect rejects an unconfirmed normal REPL ("raw REPL; CTRL-B to exit\\r\\n>") after 3 seconds
+ok 25 - USB connect rejects an unconfirmed normal REPL ("raw REPL; CTRL-B to exit\\r\\n>") after 3 seconds
+  ---
+  duration_ms: 1.0344
+  ...
+# Subtest: USB connect timeout is configurable and preserves disabled file-manager collection
+ok 26 - USB connect timeout is configurable and preserves disabled file-manager collection
+  ---
+  duration_ms: 0.8136
+  ...
+# Subtest: USB connect accepts a fragmented delayed prompt through the actual receive loop
+ok 27 - USB connect accepts a fragmented delayed prompt through the actual receive loop
+  ---
+  duration_ms: 0.6761
+  ...
+# Subtest: USB request failure retains the existing connection-error handling
+ok 28 - USB request failure retains the existing connection-error handling
+  ---
+  duration_ms: 0.5104
+  ...
+# Subtest: USB open failure retains the existing connection-error handling
+ok 29 - USB open failure retains the existing connection-error handling
+  ---
+  duration_ms: 0.4882
+  ...
+# Subtest: successful USB upload preserves the wire bytes and existing waits
+ok 30 - successful USB upload preserves the wire bytes and existing waits
+  ---
+  duration_ms: 1.5029
+  ...
+# Subtest: silent device: stop before any file commands or data
+ok 31 - silent device: stop before any file commands or data
+  ---
+  duration_ms: 0.9559
+  ...
+# Subtest: unrelated boot output: stop before any file commands or data
+ok 32 - unrelated boot output: stop before any file commands or data
+  ---
+  duration_ms: 0.7543
+  ...
+# Subtest: stale raw REPL banner: stop before any file commands or data
+ok 33 - stale raw REPL banner: stop before any file commands or data
+  ---
+  duration_ms: 1.7274
+  ...
+# Subtest: a fresh handshake can succeed after an earlier failure
+ok 34 - a fresh handshake can succeed after an earlier failure
+  ---
+  duration_ms: 1.3575
+  ...
+# Subtest: a fragmented and delayed banner is accepted within the existing timeout
+ok 35 - a fragmented and delayed banner is accepted within the existing timeout
+  ---
+  duration_ms: 0.9142
+  ...
+# Subtest: later transfer timeout keeps its original error identity
+ok 36 - later transfer timeout keeps its original error identity
+  ---
+  duration_ms: 0.7369
+  ...
+# Subtest: Run handles unconfirmed usb REPL during backup once and releases busy/mute state
+ok 37 - Run handles unconfirmed usb REPL during backup once and releases busy/mute state
+  ---
+  duration_ms: 2.4104
+  ...
+# Subtest: Run handles unconfirmed usb REPL during upload once and releases busy/mute state
+ok 38 - Run handles unconfirmed usb REPL during upload once and releases busy/mute state
+  ---
+  duration_ms: 1.3267
+  ...
+# Subtest: Run handles unconfirmed ble REPL during backup once and releases busy/mute state
+ok 39 - Run handles unconfirmed ble REPL during backup once and releases busy/mute state
+  ---
+  duration_ms: 1.3549
+  ...
+# Subtest: Run handles unconfirmed ble REPL during upload once and releases busy/mute state
+ok 40 - Run handles unconfirmed ble REPL during upload once and releases busy/mute state
+  ---
+  duration_ms: 1.2502
+  ...
+# Subtest: later backup timeout retains the existing transfer-error dialog
+ok 41 - later backup timeout retains the existing transfer-error dialog
+  ---
+  duration_ms: 1.7576
+  ...
+# Subtest: later upload timeout retains the existing transfer-error dialog
+ok 42 - later upload timeout retains the existing transfer-error dialog
+  ---
+  duration_ms: 1.083
+  ...
+# Subtest: only an explicit installer choice opens the existing installer
+ok 43 - only an explicit installer choice opens the existing installer
+  ---
+  duration_ms: 1.1165
+  ...
+# Subtest: USB diagnostic does not intercept ble
+ok 44 - USB diagnostic does not intercept ble
+  ---
+  duration_ms: 0.9552
+  ...
+# Subtest: USB diagnostic does not intercept ws
+ok 45 - USB diagnostic does not intercept ws
+  ---
+  duration_ms: 0.9229
+  ...
+# Subtest: USB diagnostic does not intercept simulator
+ok 46 - USB diagnostic does not intercept simulator
+  ---
+  duration_ms: 0.9127
+  ...
+# Subtest: USB diagnostic does not intercept none
+ok 47 - USB diagnostic does not intercept none
+  ---
+  duration_ms: 0.9184
+  ...
+# Subtest: recovery dialog uses translated text and the existing compact style in all UI languages
+ok 48 - recovery dialog uses translated text and the existing compact style in all UI languages
+  ---
+  duration_ms: 3.2792
+  ...
+# Subtest: usb reselection releases the old device before the normal picker, outside the connection lock
+ok 49 - usb reselection releases the old device before the normal picker, outside the connection lock
+  ---
+  duration_ms: 1.3582
+  ...
+# Subtest: ble reselection releases the old device before the normal picker, outside the connection lock
+ok 50 - ble reselection releases the old device before the normal picker, outside the connection lock
+  ---
+  duration_ms: 1.1004
+  ...
+# Subtest: reselection after USB connect timeout opens the picker without a second disconnect
+ok 51 - reselection after USB connect timeout opens the picker without a second disconnect
+  ---
+  duration_ms: 1.188
+  ...
+# Subtest: closing recovery never opens the installer or a picker
+ok 52 - closing recovery never opens the installer or a picker
+  ---
+  duration_ms: 1.0479
+  ...
+# Subtest: BLE raw REPL success preserves the existing wire sequence and waits
+ok 53 - BLE raw REPL success preserves the existing wire sequence and waits
+  ---
+  duration_ms: 1.7545
+  ...
+# Subtest: BLE raw REPL failure preserves the existing wire sequence and waits
+ok 54 - BLE raw REPL failure preserves the existing wire sequence and waits
+  ---
+  duration_ms: 1.0135
+  ...
+# Subtest: an ordinary BLE transfer timeout keeps its original dialog
+ok 55 - an ordinary BLE transfer timeout keeps its original dialog
+  ---
+  duration_ms: 1.1823
+  ...
+# Subtest: USB button: confirmed REPL connects
+ok 56 - USB button: confirmed REPL connects
+  ---
+  duration_ms: 1.9341
+  ...
+# Subtest: USB button: unconfirmed REPL opens recovery without reporting success
+ok 57 - USB button: unconfirmed REPL opens recovery without reporting success
+  ---
+  duration_ms: 1.2628
+  ...
+# Subtest: USB device event: confirmed REPL connects
+ok 58 - USB device event: confirmed REPL connects
+  ---
+  duration_ms: 1.316
+  ...
+# Subtest: USB device event: unconfirmed REPL opens recovery without reporting success
+ok 59 - USB device event: unconfirmed REPL opens recovery without reporting success
+  ---
+  duration_ms: 1.2432
+  ...
+# Subtest: USB command writes keep legacy handling but strict Run writes propagate the original error
+ok 60 - USB command writes keep legacy handling but strict Run writes propagate the original error
+  ---
+  duration_ms: 1.4615
+  ...
+# Subtest: Run upload error keeps its initial serial/project context after disconnect and editor changes
+ok 61 - Run upload error keeps its initial serial/project context after disconnect and editor changes
+  ---
+  duration_ms: 1.8966
+  ...
+# Subtest: Run prepare produces one result and releases busy/mute state
+ok 62 - Run prepare produces one result and releases busy/mute state
+  ---
+  duration_ms: 1.576
+  ...
+# Subtest: Run assets produces one result and releases busy/mute state
+ok 63 - Run assets produces one result and releases busy/mute state
+  ---
+  duration_ms: 1.8821
+  ...
+# Subtest: Run start produces one result and releases busy/mute state
+ok 64 - Run start produces one result and releases busy/mute state
+  ---
+  duration_ms: 1.0376
+  ...
+# Subtest: Run success produces one result and releases busy/mute state
+ok 65 - Run success produces one result and releases busy/mute state
+  ---
+  duration_ms: 0.9288
+  ...
+# Subtest: an error in backup-error UI cannot produce a second run_error
+ok 66 - an error in backup-error UI cannot produce a second run_error
+  ---
+  duration_ms: 1.0357
+  ...
+# Subtest: USB chooser cancellation is not an error or success at the actual button handler
+ok 67 - USB chooser cancellation is not an error or success at the actual button handler
+  ---
+  duration_ms: 1.1362
+  ...
+# Subtest: desktop direct USB cancellation offers firmware and installer choice is false
+ok 68 - desktop direct USB cancellation offers firmware and installer choice is false
+  ---
+  duration_ms: 1.4705
+  ...
+# Subtest: desktop direct USB cancellation offers firmware and installer choice is true
+ok 69 - desktop direct USB cancellation offers firmware and installer choice is true
+  ---
+  duration_ms: 1.1237
+  ...
+# Subtest: Run USB cancellation offers firmware (cs, cancel) without holding the lock
+ok 70 - Run USB cancellation offers firmware (cs, cancel) without holding the lock
+  ---
+  duration_ms: 1.4163
+  ...
+# Subtest: Run USB cancellation offers firmware (cs, install) without holding the lock
+ok 71 - Run USB cancellation offers firmware (cs, install) without holding the lock
+  ---
+  duration_ms: 1.1761
+  ...
+# Subtest: Run USB cancellation offers firmware (en, cancel) without holding the lock
+ok 72 - Run USB cancellation offers firmware (en, cancel) without holding the lock
+  ---
+  duration_ms: 1.1584
+  ...
+# Subtest: Run USB cancellation offers firmware (en, install) without holding the lock
+ok 73 - Run USB cancellation offers firmware (en, install) without holding the lock
+  ---
+  duration_ms: 1.1661
+  ...
+# Subtest: Run USB cancellation offers firmware (de, cancel) without holding the lock
+ok 74 - Run USB cancellation offers firmware (de, cancel) without holding the lock
+  ---
+  duration_ms: 1.1794
+  ...
+# Subtest: Run USB cancellation offers firmware (de, install) without holding the lock
+ok 75 - Run USB cancellation offers firmware (de, install) without holding the lock
+  ---
+  duration_ms: 1.9468
+  ...
+# Subtest: Run USB success does not offer firmware merely because the picker was used
+ok 76 - Run USB success does not offer firmware merely because the picker was used
+  ---
+  duration_ms: 1.338
+  ...
+# Subtest: Run USB open error does not offer firmware merely because the picker was used
+ok 77 - Run USB open error does not offer firmware merely because the picker was used
+  ---
+  duration_ms: 1.1798
+  ...
+# Subtest: choosing Bluetooth in the Run dialog never sets the USB firmware-offer flag
+ok 78 - choosing Bluetooth in the Run dialog never sets the USB firmware-offer flag
+  ---
+  duration_ms: 1.2689
+  ...
+# Subtest: BLE success uses distinct outcomes and disconnect does not start an attempt
+ok 79 - BLE success uses distinct outcomes and disconnect does not start an attempt
+  ---
+  duration_ms: 1.2809
+  ...
+# Subtest: BLE cancel uses distinct outcomes and disconnect does not start an attempt
+ok 80 - BLE cancel uses distinct outcomes and disconnect does not start an attempt
+  ---
+  duration_ms: 0.9395
+  ...
+# Subtest: BLE error uses distinct outcomes and disconnect does not start an attempt
+ok 81 - BLE error uses distinct outcomes and disconnect does not start an attempt
+  ---
+  duration_ms: 0.9539
+  ...
+# Subtest: BLE disconnect uses distinct outcomes and disconnect does not start an attempt
+ok 82 - BLE disconnect uses distinct outcomes and disconnect does not start an attempt
+  ---
+  duration_ms: 0.8623
+  ...
+# Subtest: WebREPL success produces one outcome without exposing connection settings
+ok 83 - WebREPL success produces one outcome without exposing connection settings
+  ---
+  duration_ms: 1.1991
+  ...
+# Subtest: WebREPL error produces one outcome without exposing connection settings
+ok 84 - WebREPL error produces one outcome without exposing connection settings
+  ---
+  duration_ms: 0.9823
+  ...
+# Subtest: WebREPL already_connected produces one outcome without exposing connection settings
+ok 85 - WebREPL already_connected produces one outcome without exposing connection settings
+  ---
+  duration_ms: 0.8787
+  ...
+# Subtest: REPL diagnostic choice other_device is tracked once
+ok 86 - REPL diagnostic choice other_device is tracked once
+  ---
+  duration_ms: 1.0269
+  ...
+# Subtest: REPL diagnostic choice install is tracked once
+ok 87 - REPL diagnostic choice install is tracked once
+  ---
+  duration_ms: 0.9355
+  ...
+# Subtest: REPL diagnostic choice close is tracked once
+ok 88 - REPL diagnostic choice close is tracked once
+  ---
+  duration_ms: 1.4281
+  ...
+# Subtest: dashboard navigation keeps the cached offline IDE shell separate
+ok 89 - dashboard navigation keeps the cached offline IDE shell separate
+  ---
+  duration_ms: 20.6387
+  ...
+# Subtest: service-worker startup timeouts cover the 45 second precache
+ok 90 - service-worker startup timeouts cover the 45 second precache
+  ---
+  duration_ms: 0.3287
+  ...
+# Subtest: precache publishes versioned percentage-only progress
+ok 91 - precache publishes versioned percentage-only progress
+  ---
+  duration_ms: 0.7216
+  ...
+# Subtest: first visit defaults to English and startup fallbacks match language packs
+ok 92 - first visit defaults to English and startup fallbacks match language packs
+  ---
+  duration_ms: 2.3961
+  ...
+# ASSET_PACK_FALLBACK media.pak Error: HTTP 404
+# Subtest: precache progress runs monotonically from zero to one hundred
+ok 93 - precache progress runs monotonically from zero to one hundred
+  ---
+  duration_ms: 33.9289
+  ...
+# Subtest: new menu waits for startup assets and still initializes after a failure
+ok 94 - new menu waits for startup assets and still initializes after a failure
+  ---
+  duration_ms: 0.6563
+  ...
+# Subtest: missing asset pack falls back to every original file
+ok 95 - missing asset pack falls back to every original file
+  ---
+  duration_ms: 20.5279
+  ...
+# ASSET_PACK_FALLBACK display_designer.pak Error: display_designer.pak checksum mismatch
+# ASSET_PACK_INDEX_FALLBACK Error: Asset-pack index HTTP 404
+# ASSET_PACK_FALLBACK media.pak Error: HTTP 404
+# Subtest: corrupt asset pack also falls back to every original file
+ok 96 - corrupt asset pack also falls back to every original file
+  ---
+  duration_ms: 27.3152
+  ...
+# Subtest: missing asset-pack index falls back to all generated original URLs
+ok 97 - missing asset-pack index falls back to all generated original URLs
+  ---
+  duration_ms: 14.6086
+  ...
+# PRECACHE_FAILED {
+#   timedOut: false,
+#   failures: [
+#     {
+#       status: 'rejected',
+#       reason: Error: media.pak fallback failed for 1 asset(s)
+#           at cacheAssetPack (evalmachine.<anonymous>:685:15)
+#           at async Promise.allSettled (index 1)
+#           at async precacheCurrentVersion (evalmachine.<anonymous>:714:21)
+#           at async runInstall (C:\\xampp\\htdocs\\esp_ide_v2\\js\\service_worker_startup.test.cjs:96:3)
+#           at async waitForActual (node:assert:875:5)
+#           at async Function.rejects (node:assert:996:25)
+#           at async TestContext.<anonymous> (C:\\xampp\\htdocs\\esp_ide_v2\\js\\service_worker_startup.test.cjs:254:3)
+#           at async Test.run (node:internal/test_runner/test:980:9)
+#           at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+#     }
+#   ]
+# }
+# Subtest: new service worker installation fails safely when pack and original both fail
+ok 98 - new service worker installation fails safely when pack and original both fail
+  ---
+  duration_ms: 19.3243
+  ...
+# Subtest: Spanish covers every UI and Blockly key and preserves interpolation tokens
+ok 99 - Spanish covers every UI and Blockly key and preserves interpolation tokens
+  ---
+  duration_ms: 39.3252
+  ...
+# Subtest: Spanish preserves technical paths, separators, escapes and explicit line breaks
+ok 100 - Spanish preserves technical paths, separators, escapes and explicit line breaks
+  ---
+  duration_ms: 17.493
+  ...
+# Subtest: Spanish disambiguates directions, colour components and the Z axis
+ok 101 - Spanish disambiguates directions, colour components and the Z axis
+  ---
+  duration_ms: 1.8668
+  ...
+# Subtest: English meaning corrections retain Czech colour, axis and timer semantics
+ok 102 - English meaning corrections retain Czech colour, axis and timer semantics
+  ---
+  duration_ms: 3.0182
+  ...
+# Subtest: real Blockly dropdowns keep axis, joystick, text and timer values across languages
+ok 103 - real Blockly dropdowns keep axis, joystick, text and timer values across languages
+  ---
+  duration_ms: 43.9758
+  ...
+# Subtest: Spanish regional variants work at bootstrap and on later language changes
+ok 104 - Spanish regional variants work at bootstrap and on later language changes
+  ---
+  duration_ms: 1.8794
+  ...
+# Subtest: Spanish startup fallback matches its JSON and every locale entry point is precached
+ok 105 - Spanish startup fallback matches its JSON and every locale entry point is precached
+  ---
+  duration_ms: 4.725
+  ...
+# Subtest: first installation is measured without extra requests or worker probes
+ok 106 - first installation is measured without extra requests or worker probes
+  ---
+  duration_ms: 3.655
+  ...
+# Subtest: same-version startup uses the existing fast path
+ok 107 - same-version startup uses the existing fast path
+  ---
+  duration_ms: 0.6975
+  ...
+# Subtest: same-version startup without a controller (hard reload) uses the existing fast path
+ok 108 - same-version startup without a controller (hard reload) uses the existing fast path
+  ---
+  duration_ms: 0.5799
+  ...
+# Subtest: update reload keeps total and SW time and is consumed only once
+ok 109 - update reload keeps total and SW time and is consumed only once
+  ---
+  duration_ms: 2.0898
+  ...
+# Subtest: continuation ignores different app version
+ok 110 - continuation ignores different app version
+  ---
+  duration_ms: 0.6154
+  ...
+# Subtest: continuation ignores different app path
+ok 111 - continuation ignores different app path
+  ---
+  duration_ms: 0.4598
+  ...
+# Subtest: continuation ignores expired record
+ok 112 - continuation ignores expired record
+  ---
+  duration_ms: 1.1119
+  ...
+# Subtest: continuation ignores future record
+ok 113 - continuation ignores future record
+  ---
+  duration_ms: 0.506
+  ...
+# Subtest: continuation ignores invalid duration
+ok 114 - continuation ignores invalid duration
+  ---
+  duration_ms: 0.6392
+  ...
+# Subtest: continuation ignores ordinary navigation
+ok 115 - continuation ignores ordinary navigation
+  ---
+  duration_ms: 0.7246
+  ...
+# Subtest: corrupt or blocked session storage does not block startup
+ok 116 - corrupt or blocked session storage does not block startup
+  ---
+  duration_ms: 1.1369
+  ...
+# Subtest: registration failure and timeout retain startup fallback
+ok 117 - registration failure and timeout retain startup fallback
+  ---
+  duration_ms: 1.1134
+  ...
+# Subtest: electron startup does not register a worker
+ok 118 - electron startup does not register a worker
+  ---
+  duration_ms: 0.4882
+  ...
+# Subtest: no_service_worker startup does not register a worker
+ok 119 - no_service_worker startup does not register a worker
+  ---
+  duration_ms: 0.4043
+  ...
+# Subtest: summary is stable and a cancelled reload leaves no stale continuation
+ok 120 - summary is stable and a cancelled reload leaves no stale continuation
+  ---
+  duration_ms: 0.5766
+  ...
+# Subtest: editor_ready carries startup metrics once while preserving ready_time_ms
+ok 121 - editor_ready carries startup metrics once while preserving ready_time_ms
+  ---
+  duration_ms: 1.0212
+  ...
+# Subtest: local metrics remain available without analytics ({"optOut":true})
+ok 122 - local metrics remain available without analytics ({"optOut":true})
+  ---
+  duration_ms: 0.479
+  ...
+# Subtest: local metrics remain available without analytics ({"electron":true})
+ok 123 - local metrics remain available without analytics ({"electron":true})
+  ---
+  duration_ms: 0.4578
+  ...
+# Subtest: first_run_success includes an unchanged example once; activated keeps its historical edit requirement
+ok 124 - first_run_success includes an unchanged example once; activated keeps its historical edit requirement
+  ---
+  duration_ms: 1.9584
+  ...
+# Subtest: snapshot preserves mode, project, cleared example and transport across asynchronous changes
+ok 125 - snapshot preserves mode, project, cleared example and transport across asynchronous changes
+  ---
+  duration_ms: 0.6491
+  ...
+# Subtest: programmatic edits are excluded and first edited submission is marked correctly
+ok 126 - programmatic edits are excluded and first edited submission is marked correctly
+  ---
+  duration_ms: 1.1883
+  ...
+# Subtest: connection success finishes exactly once and retains the initiating context
+ok 127 - connection success finishes exactly once and retains the initiating context
+  ---
+  duration_ms: 1.378
+  ...
+# Subtest: connection cancel finishes exactly once and retains the initiating context
+ok 128 - connection cancel finishes exactly once and retains the initiating context
+  ---
+  duration_ms: 0.728
+  ...
+# Subtest: connection error finishes exactly once and retains the initiating context
+ok 129 - connection error finishes exactly once and retains the initiating context
+  ---
+  duration_ms: 0.8372
+  ...
+# Subtest: clean reports require both producer and schema, historical queries remain unfiltered
+ok 130 - clean reports require both producer and schema, historical queries remain unfiltered
+  ---
+  duration_ms: 1.9949
+  ...
+# Subtest: daily summary retires the false activation conversion and counts cancellations separately
+ok 131 - daily summary retires the false activation conversion and counts cancellations separately
+  ---
+  duration_ms: 1.0141
+  ...
+# Subtest: no attempts means an undefined proportion, not zero success
+ok 132 - no attempts means an undefined proportion, not zero success
+  ---
+  duration_ms: 1.1927
+  ...
+# Subtest: activation audit marks incomplete context without inventing its origin
+ok 133 - activation audit marks incomplete context without inventing its origin
+  ---
+  duration_ms: 0.6174
+  ...
+# Subtest: missing custom definitions preserve previous data, refresh other tabs and fail the execution
+ok 134 - missing custom definitions preserve previous data, refresh other tabs and fail the execution
+  ---
+  duration_ms: 1.7325
+  ...
+# Subtest: startup query uses average metrics, successful empty results are explicitly labelled
+ok 135 - startup query uses average metrics, successful empty results are explicitly labelled
+  ---
+  duration_ms: 1.6666
+  ...
+# Subtest: truncated responses fail and API sampling/threshold warnings remain visible
+ok 136 - truncated responses fail and API sampling/threshold warnings remain visible
+  ---
+  duration_ms: 1.2082
+  ...
+1..136
+# tests 136
+# suites 0
+# pass 136
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 229.6489
+[2/5] MCP and ESPIDE_AI tests
+
+> espide-mcp@1.0.0 test
+> node --test test/server.test.mjs test/espide-ai-api.test.mjs test/browser-bridge.test.mjs
+
+TAP version 13
+# Subtest: browser bridge is silent by default and connects only after opt-in
+ok 1 - browser bridge is silent by default and connects only after opt-in
+  ---
+  duration_ms: 2.6271
+  ...
+# Subtest: ESPIDE_AI supports dry-run, commit, validation and undo
+ok 2 - ESPIDE_AI supports dry-run, commit, validation and undo
+  ---
+  duration_ms: 4.8809
+  ...
+# Subtest: ESPIDE_AI rolls back a failed transaction
+ok 3 - ESPIDE_AI rolls back a failed transaction
+  ---
+  duration_ms: 1.2055
+  ...
+# [espide-mcp] browser bridge listening {"host":"127.0.0.1","port":19261}
+# [espide-mcp] ESP IDE page connected {"pageId":"page-mvlbbpuo-0meuag","remoteAddress":"127.0.0.1"}
+# [espide-mcp] ESP IDE bridge ready {"pageId":"page-mvlbbpuo-0meuag","apiVersion":"1.0.0","pageUrl":"http://127.0.0.1/esp_ide_v2/"}
+# Subtest: MCP server forwards read and transactional tools to the browser bridge
+ok 4 - MCP server forwards read and transactional tools to the browser bridge
+  ---
+  duration_ms: 2206.4752
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2412.9694
+[3/5] .newblk validation
+[OK] C:\xampp\htdocs\addons\aht20.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\analog_filter.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\bloub.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\bmp280.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\df_player.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\ds18b20.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\esp_ide_cloud.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\esp_now_rc.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\i2c_bus.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\jr6001.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\max7219_matrix.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\mfrc522.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\modbus_rtu_server.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\mochi.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\mpu6500.newblk (errors=0, warnings=4)
+  [WARNING] PIN_ROLE_WITHOUT_DEFAULT: Pin role 'scl' has no value in pin_defaults.
+    {"role":"scl"}
+  [WARNING] PIN_ROLE_WITHOUT_DEFAULT: Pin role 'sda' has no value in pin_defaults.
+    {"role":"sda"}
+  [WARNING] PIN_DEFAULT_UNUSED: Pin default 'i2c_scl' has no matching data-pin-role in the toolbox.
+    {"role":"i2c_scl"}
+  [WARNING] PIN_DEFAULT_UNUSED: Pin default 'i2c_sda' has no matching data-pin-role in the toolbox.
+    {"role":"i2c_sda"}
+[OK] C:\xampp\htdocs\addons\ntp.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\oci.newblk (errors=0, warnings=1)
+  [WARNING] METADATA_TRAILING_COMMA: Metadata contain a trailing comma; the IDE may tolerate it, but valid JSON does not.
+[OK] C:\xampp\htdocs\addons\oled_charts.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\pcd8544.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\pid_controller.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\Robot_pro_deti.newblk (errors=0, warnings=1)
+  [WARNING] PIN_DEFAULTS_MISSING: The toolbox uses data-pin-role, but metadata contain no pin_defaults.
+[OK] C:\xampp\htdocs\addons\RTTTL.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\RTTTL_orig.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\snih.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\tcs34725_fast.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\textovy_displej_i2c.newblk (errors=0, warnings=1)
+  [WARNING] METADATA_TRAILING_COMMA: Metadata contain a trailing comma; the IDE may tolerate it, but valid JSON does not.
+[OK] C:\xampp\htdocs\addons\usb_hid_joystick.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\usb_hid_keyboard_mouse.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\vl53l1_mini.newblk (errors=0, warnings=0)
+[OK] C:\xampp\htdocs\addons\weact_eink.newblk (errors=0, warnings=0)
+[4/5] HTML and service-worker wiring
+[5/5] Local HTTP assets
+  HTTP 200 http://127.0.0.1/esp_ide_v2/
+  HTTP 200 http://127.0.0.1/esp_ide_v2/js/espide_ai_api.js
+  HTTP 200 http://127.0.0.1/esp_ide_v2/js/espide_ai_mcp_bridge.js
+  HTTP 200 http://127.0.0.1/esp_ide_v2/js/blockly_project_dependencies.js
+All local ESP IDE AI checks passed.

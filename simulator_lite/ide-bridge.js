@@ -22,7 +22,7 @@ const [
 ]);
 
 const BRIDGE_SOURCE = 'esp-simulator-lite';
-const PROTOCOL_VERSION = 1;
+const PROTOCOL_VERSION = 3;
 const FRAME_BASE_URL = new URL('./index.html', import.meta.url);
 const MAX_REPL_BUFFER_CHARS = 120000;
 const MAX_FILE_MANAGER_BUFFER_CHARS = 262144;
@@ -343,7 +343,10 @@ class SimulatorFrameTransport {
     this.readyPromise = null;
     this.readyResolve = null;
     this.readyReject = null;
+    this._session = 0;
+    this.dashboardSupported = false;
     this.frameReady = false;
+    this.debugPauseSupported = false;
     this.panelOpen = false;
     this.panelMode = readStoredValue(PANEL_MODE_STORAGE_KEY, 'docked') === 'floating'
       ? 'floating'
@@ -906,6 +909,9 @@ class SimulatorFrameTransport {
   }
 
   _startFrame({ factoryReset = false } = {}) {
+    this.debugPauseSupported = false;
+    this.dashboardSupported = false;
+    this._session += 1;
     this._ensurePanel();
     clearTimeout(this.readyTimer);
     this.readyReject?.(rpcError('RUNTIME_RESTARTED', 'Runtime simulátoru se restartuje.'));
@@ -971,6 +977,7 @@ class SimulatorFrameTransport {
   }
 
   deactivate() {
+    globalThis.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     this._resetJoystickKeyboard();
     if (this.connected && this.frame?.contentWindow) {
       this.frame.contentWindow.postMessage({
@@ -1007,6 +1014,7 @@ class SimulatorFrameTransport {
 
   async restartRuntime() {
     if (!this.active) throw rpcError('RUNTIME_DEACTIVATED', 'Simulator není aktivní.');
+    globalThis.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     this._ensureFrame();
     this._resetJoystickKeyboard();
     this.programRunning = false;
@@ -1044,15 +1052,18 @@ class SimulatorFrameTransport {
     if (this.fm_in_buffer.length > MAX_FILE_MANAGER_BUFFER_CHARS) {
       this.fm_in_buffer = this.fm_in_buffer.slice(-MAX_FILE_MANAGER_BUFFER_CHARS);
     }
+    const visibleOutput = stream === 'stdout'
+      ? (globalThis.ESPIDE_BLOCKLY_DEBUG?.filter(output, this) ?? output)
+      : output;
     const terminal = globalThis.term;
     if (terminal?.write && !this.mute_terminal) {
       // xterm expects CRLF for a physical-REPL-like line break.  Keep the
       // unmodified LF form in the event buffer used by file-manager helpers.
-      const terminalOutput = output.replace(/\r\n?/g, '\n').replace(/\n/g, '\r\n');
+      const terminalOutput = visibleOutput.replace(/\r\n?/g, '\n').replace(/\n/g, '\r\n');
       terminal.write(stream === 'stderr' ? `\r\n${terminalOutput}` : terminalOutput);
     }
     window.dispatchEvent(new CustomEvent('esp-simulator-lite-console', {
-      detail: { text: output, stream },
+      detail: { text: visibleOutput, stream },
     }));
   }
 
@@ -1065,23 +1076,32 @@ class SimulatorFrameTransport {
       return;
     }
     if (message.type !== 'event') return;
-    const detail = message.detail || {};
+    const detail = message.detail?.code === 'RUNTIME_VERSION_MISMATCH'
+      ? {...message.detail, text: hostText('simulator.runtimeMismatch', 'Simulator files are incompatible. Reload ESP IDE and update all Simulator Lite files.')}
+      : message.detail || {};
     if (detail.type === 'running' || detail.type === 'repl-running') {
       this.programRunning = true;
       this._setPanelStatus('running');
     }
     if (detail.type === 'done' || detail.type === 'interrupted' || detail.type === 'error' || detail.type === 'repl-done') {
+      globalThis.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
       this._resetJoystickKeyboard();
       this.programRunning = false;
       this._setPanelStatus(detail.type === 'error' ? 'error' : 'ready');
     }
     if (detail.type === 'ready') {
-      if (detail.protocolVersion !== PROTOCOL_VERSION) {
-        this.readyReject?.(new Error(`Neznámá verze protokolu simulátoru: ${detail.protocolVersion}.`));
+      if (detail.protocolVersion !== PROTOCOL_VERSION || detail.frameProtocolVersion !== PROTOCOL_VERSION) {
+        this.debugPauseSupported = false;
+        clearTimeout(this.readyTimer);
+        this._setPanelStatus('error');
+        this.readyReject?.(rpcError('RUNTIME_VERSION_MISMATCH', hostText('simulator.runtimeMismatch', 'Simulator files are incompatible. Reload ESP IDE and update all Simulator Lite files.')));
         this.readyResolve = null;
         this.readyReject = null;
         return;
       }
+      this.debugPauseSupported = detail.debugPause === true;
+      this.dashboardSupported = detail.dashboard === true;
+      this._session += 1;
       this.frameReady = true;
       this.connected = true;
       this._setPanelStatus('ready');
@@ -1097,6 +1117,7 @@ class SimulatorFrameTransport {
       this.readyReject = null;
       this._notifyHostConnectionChanged();
     } else if (detail.type === 'error' && !this.connected) {
+      clearTimeout(this.readyTimer);
       this._setPanelStatus('error');
       this.transportReady = false;
       this._notifyHostConnectionChanged();
@@ -1107,6 +1128,15 @@ class SimulatorFrameTransport {
     if (detail.type === 'stdout') this._writeTerminal(detail.text, 'stdout');
     if (detail.type === 'stderr') this._writeTerminal(detail.text, 'stderr');
     window.dispatchEvent(new CustomEvent('esp-simulator-lite', { detail }));
+  }
+
+  async sendDashboardData(data) {
+    if (!this.dashboardSupported || !this.programRunning) throw new Error('Dashboard requires a running shared-memory simulator.');
+    return this._request('dashboard-write', {data: String(data)});
+  }
+
+  async sendDebugCommand(token, sequence, action) {
+    return this._request('debug-command', {token, sequence, action});
   }
 
   async sendFile(filename, content) {

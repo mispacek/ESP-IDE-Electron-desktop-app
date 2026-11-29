@@ -161,8 +161,8 @@ Pokud se přidává nový typ balíčku nebo nová přípona, nestačí změnit 
 
 - mapu MIME typů v `tools/build-asset-packs.mjs`,
 - `EXPECTED_ASSET_PACKS` a povolené cesty/přípony v `sw.js`,
-- regresní testy v `js/asset_packs.test.cjs` a
-  `js/service_worker_startup.test.cjs`.
+- regresní testy v `tests/js/asset_packs.test.cjs` a
+  `tests/js/service_worker_startup.test.cjs`.
 
 ## Povinné ověření
 
@@ -170,7 +170,7 @@ Minimální kontrola po změně balíčků:
 
 ```powershell
 node esp_ide_v2\tools\build-asset-packs.mjs --check
-node --test esp_ide_v2\js\asset_packs.test.cjs esp_ide_v2\js\service_worker_startup.test.cjs
+node --test esp_ide_v2\tests\js\asset_packs.test.cjs esp_ide_v2\tests\js\service_worker_startup.test.cjs
 powershell -ExecutionPolicy Bypass -File esp_ide_v2\tools\test-local-ai.ps1
 ```
 

@@ -24,3 +24,5 @@ eyes_optimized.mpy;/lib/
 oled_charts.mpy;/lib/
 pvstore.py;/lib/
 espide_monofont.py;/lib/
+
+espide_dashboard.py;/lib/

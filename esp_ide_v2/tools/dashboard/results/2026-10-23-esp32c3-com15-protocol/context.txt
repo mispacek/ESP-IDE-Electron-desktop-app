@@ -1,0 +1,9 @@
+captured_utc=2026-10-23T11:31:13.645781+00:00
+port=COM15
+execution=direct USB raw REPL; isolated RAM namespace; setup completed before checks; no firmware or file writes
+protocol_sha256=c9d6c5d7273b65dc83545f6934dc76bb88742950ebb4130f305b8de8bb99237d
+checks_sha256=ef291a8b11b1b02e914a5313223d79aa5e968f2290c3431b7225c75b4d451586
+IMPLEMENTATION (name='micropython', version=(1, 29, 0, ''), _machine='ESP32C3 module with ESP32-C3', _mpy=12038, _build='ESP32_GENERIC_C3', _thread='GIL')
+UNAME (sysname='esp32', nodename='esp32', release='1.29.0', version='4de8506787 on 2026-10-21', machine='ESP32C3 module with ESP32-C3')
+CPU_HZ 160000000
+RAM_FREE_WITH_CODEC_AND_CHECKS 85984

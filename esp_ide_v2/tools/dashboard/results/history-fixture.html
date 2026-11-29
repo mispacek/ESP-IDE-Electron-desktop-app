@@ -1,0 +1,67 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><style>:root {
+      --ui-font-family: Geneva, Arial, "Segoe UI", sans-serif;
+      --ui-bg: #f6f6f6;
+      --ui-bg-soft: #e6e6e6;
+      --ui-bg-panel: #f6f6f6;
+      --ui-bg-elevated: #ffffff;
+      --ui-bg-input: #fafafa;
+      --ui-border: #a8a8a8;
+      --ui-border-soft: #d0d7de;
+      --ui-text: #1f2328;
+      --ui-text-muted: #4b5563;
+      --ui-accent: #3f51b5;
+      --ui-accent-contrast: #ffffff;
+      --ui-hover: #e5e7eb;
+      --ui-shadow: rgba(0, 0, 0, 0.4);
+      --toolbox-bg: #f6f6f6;
+      --toolbox-flyout-bg: #f6f6f6;
+      --toolbox-text: #1f2328;
+      --toolbox-hover: #ebebeb;
+      --toolbox-selected: #d4d4d4;
+      --workspace-bg: #ffffff;
+      --workspace-stroke: #c6c6c6;
+      --button-bg: #f6f6f6;
+      --button-border: #a8a8a8;
+      --button-hover: #e5e5e5;
+      --button-text: #1f2328;
+      --tab-bg: #ffffff;
+      --tab-border: #a5a5a5;
+      --tab-active-outline: #b9b9b9;
+      --terminal-bg: #000000;
+      --terminal-border: #000000;
+      --dialog-bg: #ffffff;
+      --dialog-border: #666666;
+      --loading-bg: #f6f6f6;
+      --loading-ring: #3f51b5;
+      --loading-ring-track: rgba(63, 81, 181, 0.2);
+      --topbar-bg: #f6f6f6;
+      --theme-color: #f6f6f6;
+    } body{margin:0;font:13px Arial}iframe{width:100%;height:510px;border:0}#wire-log{display:block;padding:8px}</style><button id="load-valid">Importovat testovací soubor</button><button id="load-invalid">Neplatný soubor</button><output id="file-log"></output><output id="wire-log">Lokální model zařízení, USB nepoužito.</output><script src="../../../js/dashboard_model.js"></script><script type="module">
+import * as wire from '../../../js/dashboard_protocol.js';
+const words=(await (await fetch('../../../i18n/cs.json')).json()).dashboard;
+const points=[{id:'level',label:'Úroveň',kind:'f',direction:'inout'},{id:'state',label:'Stav',kind:'b',direction:'inout'},{id:'text',label:'Text',kind:'s',direction:'out'}];
+points.forEach(p=>{p.variableId=p.id;p.connected=true;});
+const types=['chart','chart','slider','value'];
+const config=ESPIDE_DASHBOARD_MODEL.validate({version:2,title:'Historie a soubory — místní kontrola',period:100,points,widgets:types.map((widget,i)=>({id:'w'+i,signalId:i===3||i===6?'state':i===7?'text':'level',label:widget+' '+(i+1),widget,historyPoints:i===0?5:12,min:-10,max:100,step:.25,decimals:2,unit:i===0?'%':'',layout:{x:(i%4)*3,y:Math.floor(i/4)*2,w:3,h:2}}))},true);
+const plan=ESPIDE_DASHBOARD_MODEL.plan(config), values=[25.5,true,'Krátký text'], decoder=new wire.Decoder();let ticket=1,timer;
+window.ESPIDE_DASHBOARD={text:(key,vars={})=>Object.entries(vars).reduce((s,[k,v])=>s.replaceAll('{'+k+'}',v),words[key]||key),snapshot:()=>({config,plan,connected:true,variables:[]}),windowState:()=>({floating:false}),updateWindow:()=>{},setFloating:()=>{},save:d=>({config:d,plan,connected:true,variables:[]})};
+window.ESPIDE_DASHBOARD_REPL={acquire(callbacks){const sample=()=>callbacks.onData(wire.snapshot(ticket,points.map(p=>p.kind),values));return{async send(text){for(const byte of new TextEncoder().encode(text)){const message=decoder.push(byte);if(!message)continue;if(message.kind==='='){const index=parseInt(message.payload.slice(8,10),16);values[index]=wire.decodeValue(points[index].kind,message.payload.slice(11));ticket=(ticket+1)>>>0;document.getElementById('wire-log').textContent='Zápis '+points[index].label+': '+values[index];}callbacks.onData(wire.info(plan.schema,ticket));if(message.payload){clearInterval(timer);timer=setInterval(sample,250);sample();}}},release(){clearInterval(timer);}}}};
+const frame=document.createElement('iframe');frame.title='Kontrola widgetů';frame.src='../../../js/dashboard_panel.html?connect=1&history_check=61';
+frame.addEventListener('load',()=>{
+ const native=frame.contentWindow.URL.createObjectURL.bind(frame.contentWindow.URL);
+ frame.contentWindow.URL.createObjectURL=blob=>{
+  blob.text().then(text=>{const file=JSON.parse(text);document.getElementById('file-log').textContent='EXPORT '+file.format+' / '+file.dashboard.widgets[0].historyPoints+' bodů / '+file.dashboard.points.length+' signály';});
+  return native(blob);
+ };
+});
+function loadFile(valid){
+ const file=ESPIDE_DASHBOARD_MODEL.exportFile(config);file.dashboard.title='Importovací zkouška';file.dashboard.widgets[0].historyPoints=9;
+ if(!valid)file.version=99;
+ const input=frame.contentDocument.getElementById('dashboard-file'),transfer=new DataTransfer();
+ transfer.items.add(new File([JSON.stringify(file)],'fixture.espdash.json',{type:'application/json'}));input.files=transfer.files;
+ input.dispatchEvent(new frame.contentWindow.Event('change'));
+}
+document.getElementById('load-valid').onclick=()=>loadFile(true);
+document.getElementById('load-invalid').onclick=()=>loadFile(false);
+document.body.append(frame);
+</script></html>

@@ -2,7 +2,7 @@
 
 ## Scope
 
-Apply these rules to `esp_ide_v2` and to ESP IDE add-ons in `../addons`.
+Apply these rules to `esp_ide_v2` and to ESP IDE add-ons in `../addons`, together with the root efficiency guidelines. Work directly by default; read only task-relevant references and run focused checks.
 
 ## Preserve the working tree
 
@@ -34,11 +34,11 @@ Apply these rules to `esp_ide_v2` and to ESP IDE add-ons in `../addons`.
 
 ## Verification
 
-- Run the full local AI and add-on check before reporting completion:
+- Run the full local AI and add-on check for shared IDE/MCP/add-on integration changes or unresolved focused failures; do not run it automatically after every edit:
 
   `powershell -ExecutionPolicy Bypass -File tools/test-local-ai.ps1`
 
-- For live Blockly examples, also use the ESP IDE MCP tools to list blocks, compose a dry-run patch, commit it, generate Python, and validate the resulting workspace.
+- For live Blockly examples when live checking is in scope, use the ESP IDE MCP tools to list blocks, compose a dry-run patch, commit it, generate Python, and validate the resulting workspace. Honor a user's request to perform live checks manually.
 - Report static validation separately from live browser/device verification. Never claim a device upload or firmware test unless it actually ran on a connected board.
 
 ## Repository map and durable workflow
@@ -70,7 +70,7 @@ Apply these rules to `esp_ide_v2` and to ESP IDE add-ons in `../addons`.
 - Read `ASSET_PACKS.md` before changing packaged assets, `tools/build-asset-packs.mjs`, `asset-packs.json`, either `.pak`, or the asset-pack paths in `sw.js`. It is the authoritative format, runtime, fallback, versioning, deployment, and verification guide.
 - `media.pak` is built recursively from PNG/GIF/SVG files under `media/`; `display_designer.pak` is built recursively from MFNT/PNG files under `js/display_designer/`. Keep every original file deployed because package and index failures fall back to the original URLs.
 - Build with `node tools/build-asset-packs.mjs`; verify without writes with `node tools/build-asset-packs.mjs --check`. The build also regenerates `asset-packs.json` and only the marked `ASSET_PACK_FALLBACK_PATHS` block in `sw.js`; never hand-edit that generated block or a `.pak` file.
-- A packaged-asset change requires rebuilding, reviewing all generated outputs, bumping `APP_VERSION`, and running `node --test js/asset_packs.test.cjs js/service_worker_startup.test.cjs` plus the normal local suite. The new cache may complete through package extraction or original-URL fallback, but must reject the update if either route leaves an asset missing.
+- A packaged-asset change requires rebuilding, reviewing all generated outputs, bumping `APP_VERSION`, and running `node --test tests/js/asset_packs.test.cjs tests/js/service_worker_startup.test.cjs`. Expand to the local suite when shared startup/cache integration is affected or focused failures remain unexplained. The new cache may complete through package extraction or original-URL fallback, but must reject the update if either route leaves an asset missing.
 - For PWA claims, distinguish static manifest/precache inspection from a real browser test. A proper deployed check covers initial load, hard reload/update, normal reload, offline reload, and usable phone/tablet viewport behavior.
 
 ### Add-ons and binary data
@@ -85,4 +85,4 @@ Apply these rules to `esp_ide_v2` and to ESP IDE add-ons in `../addons`.
 - `window.ESPIDE_AI` in `js/espide_ai_api.js` is the stable browser automation interface. Keep direct DOM/private-global dependencies behind it. `window.__espideBlocklyAutomation` is the useful page-level helper when live Blockly composition/listing is needed.
 - Start the local MCP service before opening `?espide_mcp=1`; the opt-in bridge intentionally does not retry forever. Keep browser bridge capabilities and `tools/espide-mcp` aligned.
 - For a workspace mutation, get the revision, apply a `dryRun`, inspect the patch, generated Python, and validation, then commit with that same `expectedRevision`. Retain/use the returned undo token if verification fails.
-- Baseline automated validation is `powershell -ExecutionPolicy Bypass -File tools/test-local-ai.ps1`, plus focused syntax/XML/hash checks appropriate to the edit. Report results in three separate levels: static/local checks; live browser/MCP checks; physical device/host checks. Never promote evidence from one level to another.
+- Start with focused syntax/XML/hash/tests appropriate to the edit; use `powershell -ExecutionPolicy Bypass -File tools/test-local-ai.ps1` for shared integration changes or unresolved focused failures. Configuration/documentation-only edits need content/format validation. Report static/local, live browser/MCP and physical device/host evidence separately for runtime work. Never promote evidence from one level to another.

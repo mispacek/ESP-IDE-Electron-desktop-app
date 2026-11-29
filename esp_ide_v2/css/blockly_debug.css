@@ -1,0 +1,43 @@
+/* Same shell measurements, theme colors and controls as the dashboard window. */
+.espide-debug-panel {
+  position: fixed; right: 16px; top: 64px; z-index: 100001;
+  display: flex; flex-direction: column;
+  width: min(360px, calc(100vw - 8px)); max-height: calc(100dvh - 8px);
+  border: 1px solid var(--ui-border); border-radius: 6px;
+  background: var(--ui-bg-elevated); color: var(--ui-text);
+  font: 13px var(--ui-font-family); box-shadow: 0 12px 32px var(--ui-shadow);
+  overflow: hidden;
+}
+.espide-debug-panel[hidden], .espide-debug-panel [hidden] { display: none; }
+.espide-debug-panel header {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 3px 6px;
+  border-bottom: 1px solid var(--ui-border-soft);
+  cursor: move; touch-action: none; user-select: none;
+}
+.espide-debug-title { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-weight: 600; }
+.espide-debug-state { flex: 0 0 18px; font-size: 16px; line-height: 1; text-align: center; }
+.espide-debug-panel button {
+  font: 12px var(--ui-font-family); min-height: 28px; padding: 3px 8px;
+  cursor: pointer; color: var(--button-text); background: var(--button-bg);
+  border: 1px solid var(--button-border); border-radius: 4px;
+}
+.espide-debug-panel button:hover:enabled { background: var(--button-hover); }
+.espide-debug-panel button:disabled { opacity: .5; cursor: default; }
+.espide-debug-body { display: flex; flex-direction: column; padding: 8px; min-height: 0; max-height: calc(100dvh - 128px); overflow: hidden; }
+.espide-debug-actions { display: flex; flex-shrink: 0; gap: 6px; margin: 0 0 8px; }
+.espide-debug-mode { flex-shrink: 0; margin-bottom: 8px; }
+.espide-debug-mode label { display: flex; align-items: center; gap: 6px; }
+.espide-debug-mode input[type="checkbox"] { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; accent-color: var(--ui-text); }
+.espide-debug-mode [role="status"] { display: block; color: var(--ui-text-muted); }
+.espide-debug-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+.espide-debug-button-icon { flex: 0 0 16px; font-size: 15px; line-height: 1; text-align: center; }
+/* Match the optical baseline of the play symbol. */
+.espide-debug-step-icon { transform: translateY(-1px); }
+.espide-debug-status { flex-shrink: 0; height: 3.6em; line-height: 1.2; overflow: auto; overflow-wrap: anywhere; margin-bottom: 8px; }
+.espide-debug-values { min-height: 0; overflow: auto; }
+.espide-debug-panel table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.espide-debug-panel caption { text-align: left; color: var(--ui-text-muted); padding-bottom: 6px; }
+.espide-debug-panel td { padding: 4px; border-bottom: 1px solid var(--ui-border-soft); overflow-wrap: anywhere; vertical-align: top; }
+.espide-debug-panel td:last-child { font-family: monospace; white-space: pre-wrap; }
+.espide-debug-panel td.espide-debug-value-changed { font-weight: 700; background: var(--ui-hover); }

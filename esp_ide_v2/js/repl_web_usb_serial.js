@@ -63,7 +63,7 @@ class MicroPythonSerial {
 
 
 
-  async connect() {
+  async connect(options = {}) {
     const previousFmEnabled = this.fm_buf_enabled;
     try {
       // Discard old replies before the port chooser; collect only this connection.
@@ -85,6 +85,9 @@ class MicroPythonSerial {
       
       this.keepReading = true;
       this.readLoop();
+
+      // HMI attaches to an already running program without REPL control bytes.
+      if (options.passive) { this.mute_terminal = false; return true; }
 
       await this.sendData("\r\x03"); // Ctrl-C
       await delay(100);
@@ -135,6 +138,7 @@ class MicroPythonSerial {
   }
 
   async disconnect() {
+    window.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     try {
       this.keepReading = false;
       if (this.reader) {
@@ -185,13 +189,13 @@ class MicroPythonSerial {
           const { value, done } = await this.reader.read();
           if (done) break;
           if (value) {
-            const decoded = decoder.decode(value);
+            const decoded = decoder.decode(value, {stream: true});
             if (this.inRawMode) {
               this.rawResponseBuffer += decoded;
             }
             
             if (this.mute_terminal == false) {
-               this.terminal.write(decoded);
+               this.terminal.write(window.ESPIDE_BLOCKLY_DEBUG?.filter(decoded, this) ?? decoded);
             }
             
             if (this.fm_buf_enabled) {
@@ -207,6 +211,7 @@ class MicroPythonSerial {
           break;
         }
       }
+      window.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     }
 
   // Send a command, append a newline when missing

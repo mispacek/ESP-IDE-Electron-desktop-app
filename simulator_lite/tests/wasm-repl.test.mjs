@@ -25,6 +25,14 @@ const mp = await loadMicroPython({
   stdout: collect,
   stderr: collect,
 });
+// Check the actual interpreter, not just the label displayed by the Worker.
+const vendorPackage = JSON.parse(await readFile(new URL('../vendor/package.json', import.meta.url), 'utf8'));
+const workerSource = await readFile(new URL('../worker.js', import.meta.url), 'utf8');
+mp.runPython("__runtime_version_probe = '.'.join(str(v) for v in __import__('sys').implementation.version[:3])");
+assert.equal(mp.globals.get('__runtime_version_probe'), vendorPackage.version.split('-')[0]);
+mp.runPython('del __runtime_version_probe');
+assert.equal(workerSource.match(/const RUNTIME_VERSION = '([^']+)'/)[1], vendorPackage.version);
+assert.equal(typeof mp._module._mp_sched_keyboard_interrupt, 'function');
 pruneEmscriptenFilesystem(mp.FS);
 assert.ok(mp.FS.readdir('/').includes('dev'));
 for (const name of ['home', 'proc', 'tmp']) assert.ok(!mp.FS.readdir('/').includes(name));

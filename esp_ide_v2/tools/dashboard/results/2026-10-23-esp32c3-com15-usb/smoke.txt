@@ -1,0 +1,23 @@
+DASHBOARD_BASELINE_START link=usb workload=idle
+DASHBOARD_BASELINE_RESULT v=1
+link=usb workload=idle
+implementation=(name='micropython', version=(1, 29, 0, ''), _machine='ESP32C3 module with ESP32-C3', _mpy=12038, _build='ESP32_GENERIC_C3', _thread='GIL')
+uname=(sysname='esp32', nodename='esp32', release='1.29.0', version='4de8506787 on 2026-10-21', machine='ESP32C3 module with ESP32-C3')
+cpu_hz=160000000
+requested=100
+completed=100
+period_us=5000
+elapsed_us=495445
+interrupted=False
+deadline_misses=0
+skipped_slots=0
+ram_before=98240
+ram_after=98240
+ram_after_gc=98240
+histogram_upper_limits_us=(10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 5100, 5500, 7500, 10000, 20000, 50000)
+interval_us n=99 min=4778 mean=4999.98 max=5226 p50_upper=5000 p99_upper=5500
+lateness_us n=100 min=1 mean=5.30 max=234 p50_upper=10 p99_upper=25
+work_us n=100 min=7 mean=8.30 max=23 p50_upper=10 p99_upper=25
+service_us n=100 min=0 mean=0.00 max=0 p50_upper=10 p99_upper=10
+busy_us n=100 min=250 mean=338.47 max=658 p50_upper=500 p99_upper=1000
+DASHBOARD_BASELINE_END

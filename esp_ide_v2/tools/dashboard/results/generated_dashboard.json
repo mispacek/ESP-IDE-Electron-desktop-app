@@ -1,0 +1,1 @@
+{"schema":3091970531,"period":50,"points":[{"name":"s0","kind":"i","direction":"out"},{"name":"s1","kind":"f","direction":"inout"},{"name":"s2","kind":"b","direction":"inout"},{"name":"s3","kind":"s","direction":"inout"}]}

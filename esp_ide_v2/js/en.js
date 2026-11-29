@@ -419,6 +419,10 @@ Blockly.Msg["MPY_PINOUT_ESP32C3_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_PINOUT_ESP32C3_HELPURL"] = "https://docs.micropython.org/en/latest/esp32/quickref.html#pins-and-gpio";
 Blockly.Msg["MPY_PINOUT_ESP32S3_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_PINOUT_ESP32S3_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html";
+Blockly.Msg["MPY_PINOUT_ESPBIT_LABEL_PIN"] = "pin";
+Blockly.Msg["MPY_PINOUT_ESPBIT_TOOLTIP"] = "Selects an ESPBIT pin and generates its GPIO number.";
+Blockly.Msg["MPY_ESPBIT_BUTTON_A"] = "button A";
+Blockly.Msg["MPY_ESPBIT_BUTTON_B"] = "button B";
 Blockly.Msg["MPY_PINOUT_ESP32S3_ROBOTIC_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_PINOUT_ESP32S3_ROBOTIC_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html";
 Blockly.Msg["MPY_PINOUT_RP2040_LABEL_PIN"] = "pin";
@@ -431,6 +435,8 @@ Blockly.Msg["MPY_ADC_ESP32C3_PINOUT_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_ADC_ESP32C3_PINOUT_HELPURL"] = "https://docs.micropython.org/en/latest/esp8266/quickref.html#pins-and-gpio";
 Blockly.Msg["MPY_ADC_ESP32S3_PINOUT_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_ADC_ESP32S3_PINOUT_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc_oneshot.html";
+Blockly.Msg["MPY_ADC_ESPBIT_PINOUT_LABEL_PIN"] = "analog pin";
+Blockly.Msg["MPY_ADC_ESPBIT_PINOUT_TOOLTIP"] = "Selects an ESPBIT analog pin and generates its GPIO number.";
 Blockly.Msg["MPY_ADC_ESP32S3_ROBOTIC_PINOUT_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_ADC_ESP32S3_ROBOTIC_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc_oneshot.html";
 Blockly.Msg["MPY_ADC_RP2040_PINOUT_LABEL_PIN"] = "pin";
@@ -526,7 +532,7 @@ Blockly.Msg["MPY_ESP32S3_ADC_LABEL_PIN"] = "Pin";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_1V"] = "0 - 1V";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_1_34V"] = "0 - 1.34V";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_2V"] = "0 - 2V";
-Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_3_6V"] = "0 - 3.6V";
+Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_3_6V"] = "0 - 3.1V";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_100"] = "0 - 100";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_511"] = "0 - 511";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_1023"] = "0 - 1023";
@@ -1919,3 +1925,13 @@ Blockly.Msg["MPY_DISPLAY_DESIGNER_COLOR"] = "Colour";
 Blockly.Msg["MPY_DISPLAY_DESIGNER_COLOR_WHITE"] = "White";
 Blockly.Msg["MPY_DISPLAY_DESIGNER_COLOR_BLACK"] = "Black";
 Blockly.Msg["MPY_DISPLAY_DESIGNER_SHOW_DISPLAY"] = "Refresh display";
+
+
+Blockly.Msg["MPY_DASHBOARD_OPEN"] = "Open dashboard";
+Blockly.Msg["MPY_DASHBOARD_PERIOD"] = "refresh";
+Blockly.Msg["MPY_DASHBOARD_TOOLTIP"] = "Place inside a loop. Configure program variables with the button.";
+Blockly.Msg["MPY_DASHBOARD_UNAVAILABLE"] = "Dashboard is not available.";
+
+Blockly.Msg["MPY_DASHBOARD_BIND_VARIABLE"] = "Dashboard: connect a value block to every signal input.";
+
+Blockly.Msg["MPY_DASHBOARD_WRITE_VARIABLE"] = "Dashboard: writable signals need a variable block; expressions are read-only.";

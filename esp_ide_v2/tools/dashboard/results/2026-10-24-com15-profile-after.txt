@@ -1,0 +1,46 @@
+PROFILE_CPU_HZ 160000000
+
+PROFILE True stdio_idle min 24 avg 27.8 max 155
+
+PROFILE True pollout min 28 avg 31.3 max 169
+
+PROFILE True write32 min 90 avg 2607.04 max 9948
+
+PROFILE True cast_float min 37 avg 39.66 max 155
+
+PROFILE True cast_ascii64 min 190 avg 285.62 max 759
+
+PROFILE True cast_emoji64 min 235 avg 337.56 max 4302
+
+PROFILE True cast_emoji64_changing min 4079 avg 4163.66 max 4606
+
+PROFILE True snapshot_5float min 1251 avg 1317.16 max 1590
+
+PROFILE True snapshot_mixed min 2200 avg 2364.32 max 4512
+
+PROFILE True parse_int_frame min 1009 avg 1038.12 max 1468
+
+PROFILE True receive_int_body min 967 avg 1031.54 max 1410
+
+PROFILE False stdio_idle min 24 avg 57.8 max 183
+
+PROFILE False pollout min 28 avg 49.2 max 125
+
+PROFILE False write32 min 89 avg 1246.8 max 5521
+
+PROFILE False cast_float min 37 avg 62.0 max 157
+
+PROFILE False cast_ascii64 min 305 avg 411.4 max 770
+
+PROFILE False cast_emoji64 min 235 avg 1081.6 max 4314
+
+PROFILE False cast_emoji64_changing min 4188 avg 4272.6 max 4551
+
+PROFILE False snapshot_5float min 1252 avg 1335.4 max 1587
+
+PROFILE False snapshot_mixed min 2455 avg 3246.4 max 6312
+
+PROFILE False parse_int_frame min 1052 avg 1147.2 max 1467
+
+PROFILE False receive_int_body min 978 avg 1074.0 max 1407
+FRIENDLY_REPL_RESTORED PORT_CLOSED

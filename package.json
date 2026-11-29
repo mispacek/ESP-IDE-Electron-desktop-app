@@ -1,7 +1,7 @@
 {
   "name": "esp_ide",
   "productName": "ESP IDE",
-  "version": "2.1.34",
+  "version": "2.1.113",
   "main": "electron/main/main.js",
   "scripts": {
       "start": "npm run verify:runtime && electron .",

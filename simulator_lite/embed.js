@@ -6,6 +6,7 @@ const moduleUrl = (path) => {
 };
 const [
   { Scene },
+  { DashboardChannel },
   { SIMULATOR_STYLES },
   { validateConfig },
   { RpcClient, rpcError },
@@ -19,6 +20,7 @@ const [
   },
 ] = await Promise.all([
   import(moduleUrl('./core/scene.js')),
+  import(moduleUrl('./core/dashboard-channel.js')),
   import(moduleUrl('./core/styles.js')),
   import(moduleUrl('./core/config.js')),
   import(moduleUrl('./core/rpc.js')),
@@ -30,11 +32,12 @@ const [
 const MAX_GPIO = 64;
 const DHT_TEMPERATURE_BASE = 129;
 const DHT_HUMIDITY_BASE = DHT_TEMPERATURE_BASE + MAX_GPIO;
-const SIGNAL_SLOTS = DHT_HUMIDITY_BASE + MAX_GPIO;
+const DEBUG_COMMAND_SLOT = DHT_HUMIDITY_BASE + MAX_GPIO;
+const SIGNAL_SLOTS = DEBUG_COMMAND_SLOT + 1;
 const HTTP_CONTROL_SLOTS = 4;
 const HTTP_CONTROL_BYTES = Int32Array.BYTES_PER_ELEMENT * HTTP_CONTROL_SLOTS;
 const HTTP_MAX_RESPONSE_BYTES = 1024 * 1024;
-const PROTOCOL_VERSION = 1;
+const PROTOCOL_VERSION = 3;
 const DISTRIBUTION_VERSION = MODULE_VERSION || 'standalone';
 const INTERRUPT_SLOT = 0;
 const DIGITAL_BASE = 1;
@@ -370,6 +373,7 @@ export class SimulatorLiteController {
       ? new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT * SIGNAL_SLOTS)
       : new ArrayBuffer(Int32Array.BYTES_PER_ELEMENT * SIGNAL_SLOTS);
     this.signals = new Int32Array(buffer);
+    this.dashboardChannel = this.sharedSignals ? new DashboardChannel() : null;
     const httpBuffer = this.sharedSignals
       ? new SharedArrayBuffer(HTTP_CONTROL_BYTES + HTTP_MAX_RESPONSE_BYTES)
       : null;
@@ -392,6 +396,7 @@ export class SimulatorLiteController {
           type: 'init',
           signals: this.signals.buffer,
           httpBuffer,
+          dashboardBuffer: this.dashboardChannel?.buffer,
           fsBase: asUrl(this.options.fsBase, DEFAULT_FS_BASE),
           cacheVersion: DISTRIBUTION_VERSION,
           refreshDistribution: this.filesystemBaseVersion !== DISTRIBUTION_VERSION,
@@ -497,10 +502,11 @@ export class SimulatorLiteController {
     }
     if (message.type === 'ready') {
       if (message.protocolVersion !== PROTOCOL_VERSION) {
-        const error = new Error(`Neznámá verze protokolu simulátoru: ${message.protocolVersion}.`);
+        const error = rpcError('RUNTIME_VERSION_MISMATCH', 'Simulator files are incompatible. Reload ESP IDE and update all Simulator Lite files.');
         this._setStatus(error.message, true);
         this._rejectReady?.(error);
         this._rejectReady = null;
+        this._emit({type: 'error', code: error.code, text: error.message});
         return;
       }
       this._setStatus(this._label('ready', DEFAULT_LABELS.ready, { files: message.files }));
@@ -645,6 +651,19 @@ export class SimulatorLiteController {
     await this.ready;
     await this._request('repl', { data: String(data ?? '') });
     return this;
+  }
+
+  dashboardWrite(text) {
+    if (!this.dashboardChannel || !this.programRunning) throw new Error('Dashboard requires a running shared-memory simulator.');
+    this.dashboardChannel.write(String(text));
+  }
+
+  debugCommand(token, sequence, action) {
+    if (!this.sharedSignals || !this.programRunning) throw new Error('Debugger requires a running shared-memory simulator.');
+    if (!Number.isInteger(token) || token < 0 || token > 255 || !Number.isInteger(sequence) ||
+        sequence < 0 || sequence > 1048575 || !['c', 's', 'm'].includes(action)) throw new Error('Invalid debugger command.');
+    const command = (token << 22) | (sequence << 2) | (action === 'm' ? 3 : action === 'c' ? 1 : 2);
+    if (Atomics.compareExchange(this.signals, DEBUG_COMMAND_SLOT, 0, command) !== 0) throw new Error('Debugger command pending.');
   }
 
   stop() {

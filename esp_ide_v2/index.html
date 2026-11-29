@@ -40,7 +40,7 @@
     // Jedine misto, kde se rucne meni verze aplikace. Service worker ji
     // prevezme z vlastni registracni URL (?v=...), takze se nemuze rozjet
     // verze HTML, assetu a nazvu offline cache.
-    const APP_VERSION = "2026-10-22-v2.1.34";
+    const APP_VERSION = "2026-11-10-v2.1.113";
     // The install wait mirrors sw.js precache; startup keeps five seconds for activation.
     const SW_INSTALL_TIMEOUT_MS = 45000;
     const SW_STARTUP_TIMEOUT_MS = 50000;
@@ -422,6 +422,7 @@
     writeVersionedScript(
       "js/" + window.ESPIDE_BOOTSTRAP_BLOCKLY_LANGUAGE + ".js", "defer");
     writeVersionedScript("js/blocks_compressed.js", "defer");
+    writeVersionedScript("js/dashboard_model.js", "defer");
     writeVersionedScript("js/python_compressed.js", "defer");
     writeVersionedScript("js/blockly_project_dependencies.js", "defer");
     // Display Designer is separate from block definitions to keep the Blockly
@@ -441,11 +442,18 @@
     writeVersionedScript("js/sweetalert2.all.min.js");
     writeVersionedStylesheet("css/sweetalert2.min.css");
     writeVersionedStylesheet("css/new_menu.css");
+    writeVersionedStylesheet("css/blockly_debug.css");
 
     // Drivers for USB Serial, Bluetooth and WebREPL.
+    writeVersionedScript("js/blockly_debug.js", "defer");
+    writeVersionedScript("js/blockly_debug_panel.js", "defer");
+    writeVersionedScript("js/blockly_debug_runtime.js", "defer");
+    writeVersionedScript("js/blockly_breakpoints.js", "defer");
     writeVersionedScript("js/repl_web_usb_serial.js", "defer");
     writeVersionedScript("js/repl_web_bluetooth_serial.js", "defer");
     writeVersionedScript("js/repl_web_websocket.js", "defer");
+    writeVersionedScript("js/dashboard_repl.js", "defer");
+    writeVersionedScript("js/dashboard_host.js", "defer");
     writeVersionedScript("js/espide_ai_api.js", "defer");
     writeVersionedScript("js/espide_ai_mcp_bridge.js", "defer");
 
@@ -1528,6 +1536,8 @@
         console.warn("Blockly workspace rebuild failed:", e);
       } finally {
         try { Blockly.Events.enable(); } catch (_) {}
+        window.ESPIDE_BREAKPOINTS?.refresh(demoWorkspace);
+        window.ESPIDE_BLOCKLY_DEBUG_PANEL?.refresh();
       }
     }
 
@@ -3211,6 +3221,27 @@
       return getActiveTransport();
     };
 
+    window.addEventListener('DOMContentLoaded', () => {
+      window.ESPIDE_DASHBOARD_REPL = window.ESPIDE_DASHBOARD_TRANSPORT.create({
+        getDriver: mp,
+        getLink: getActiveLink,
+        isConnected: () => isEditorConnected(),
+        isBusy: () => runCodeBusy || !!displayPreviewSession || !!window.__FM_ACTIVE || !!window.ESPIDE_BLOCKLY_DEBUG?.hasSnapshots()
+      });
+      const dashboard = window.ESPIDE_DASHBOARD_HOST.install({
+        getWorkspace: () => demoWorkspace,
+        isConnected: () => isEditorConnected(),
+        bridge: window.ESPIDE_DASHBOARD_REPL,
+        url: withAppVersion,
+        closeLabel: () => t('actions.close'),
+        translate: (key, vars) => t(key, vars),
+        notify: show_modal_message,
+        runCode: () => runCode(),
+        stopCode: () => stopCode()
+      });
+      window.openDashboard = block => dashboard.open(block);
+    });
+
 
 
 
@@ -3627,15 +3658,21 @@
       }
     }
 
+    // Resizing hidden editors wastes layout work, especially for large Blockly projects.
+    function resizeActiveWorkspace(force = false) {
+      if (projectMode === "text") {
+        if (aceText) aceText.resize(force);
+      } else {
+        onresize();
+      }
+    }
+
     let simulatorLayoutResizeFrame = 0;
     window.addEventListener('espide-simulator-layoutchange', function() {
       cancelAnimationFrame(simulatorLayoutResizeFrame);
       simulatorLayoutResizeFrame = requestAnimationFrame(function() {
         simulatorLayoutResizeFrame = 0;
-        try { onresize(); } catch (_) {}
-        try { if (window.demoWorkspace) Blockly.svgResize(demoWorkspace); } catch (_) {}
-        try { if (aceText) aceText.resize(); } catch (_) {}
-        try { if (editor) editor.resize(); } catch (_) {}
+        try { resizeActiveWorkspace(); } catch (_) {}
         try {
           if (term) {
             const size = calculate_size(self);
@@ -4432,6 +4469,7 @@
       activeLink: () => getActiveLink(),
 
       async start(initializer, requestedProfile) {
+        await window.ESPIDE_DASHBOARD_REPL?.stop();
         if (!isEditorConnected()) {
           throw displayPreviewError('NOT_CONNECTED', 'Device is not connected');
         }
@@ -4601,6 +4639,17 @@
       if (mode === "never") return false;
       if (mode === "always") return true;
       return getActiveLink() === "usb";
+    }
+
+    async function uploadDashboardRunAssets(dev) {
+      if (projectMode !== "blocks") return false;
+      const files = window.ESPIDE_DASHBOARD?.buildRunAssets(demoWorkspace) || [];
+      if (!files.length) return false;
+      // Only explicitly enabled dashboard configurations are uploaded, as one file.
+      for (const file of files) {
+        await dev.sendFile(file.path, new TextEncoder().encode(file.content), false);
+      }
+      return true;
     }
 
     async function uploadAutomaticBlocklyBackup(dev) {
@@ -4858,10 +4907,14 @@
       }
 
       runCodeBusy = true;
+      window.ESPIDE_BLOCKLY_DEBUG?.stop();
       const dev = mp();
-      const prevMute = !!dev.mute_terminal;
+      let prevMute = !!dev.mute_terminal;
       let runStage = 'prepare';
+      let debugRunStarted = false;
       try {
+        await window.ESPIDE_DASHBOARD_REPL?.stop();
+        prevMute = !!dev.mute_terminal;
         if (window.ESPIDE_DISPLAY_PREVIEW_REPL?.isActive()) {
           await window.ESPIDE_DISPLAY_PREVIEW_REPL.stop();
         }
@@ -4886,7 +4939,9 @@
 
         let save_code = "";
         if (projectMode === "blocks"){
-          save_code = Blockly.Python.workspaceToCode(demoWorkspace);
+          save_code = ['usb', 'ble', 'ws', 'simulator'].includes(getActiveLink()) && window.ESPIDE_BLOCKLY_DEBUG
+            ? window.ESPIDE_BLOCKLY_DEBUG.generate(demoWorkspace, {transport: getActiveLink(), pauseSupported: dev.debugPauseSupported})
+            : Blockly.Python.workspaceToCode(demoWorkspace);
         } else {
           const i = textProject.activeIndex;
           if (i < 0){
@@ -4939,6 +4994,7 @@
         // Optional Display Designer resources must match the generated code.
         runStage = 'assets';
         await uploadDisplayDesignerRunAssets(dev);
+        await uploadDashboardRunAssets(dev);
 
         // Upload the generated project after its optional binary resources.
         const needsInitUpload = shouldInitRunCodeUpload();
@@ -4950,12 +5006,15 @@
         await delay(250);
 
         dev.mute_terminal = false;
+        window.ESPIDE_BLOCKLY_DEBUG?.start(dev);
         runStage = 'start';
         // Strict reporting only for this USB action; preserve other callers' error handling.
         await dev.sendCommand('run_code()', { throwOnError: true });
+        debugRunStarted = true;
         await delay(20);
         runFinished = true;
         window.ESPIDE_TELEMETRY?.markRunSuccess(runProperties);
+        return true;
       } catch (error) {
         reportRunError({
           error_category: classifyTelemetryRunError(error, 'upload_error'),
@@ -4968,6 +5027,7 @@
           );
         }
       } finally {
+        if (!debugRunStarted) window.ESPIDE_BLOCKLY_DEBUG?.stop();
         dev.mute_terminal = prevMute;
         runCodeBusy = false;
       }
@@ -4981,6 +5041,10 @@
 
     // Stop running code on the device.
     async function stopCode() {
+        window.ESPIDE_BLOCKLY_DEBUG?.stop();
+        if (window.ESPIDE_DASHBOARD_REPL?.isActive()) {
+          await window.ESPIDE_DASHBOARD_REPL.stop();
+        }
         if (isEditorConnected())
         {
           if (window.ESPIDE_DISPLAY_PREVIEW_REPL &&
@@ -5017,6 +5081,8 @@
 
     // Restart the processor.
     async function ResetCPU() {
+        window.ESPIDE_BLOCKLY_DEBUG?.stop();
+        await window.ESPIDE_DASHBOARD_REPL?.stop();
         if (isEditorConnected())
         {
           if (window.ESPIDE_DISPLAY_PREVIEW_REPL &&
@@ -5256,29 +5322,33 @@
 
 
         // Create the split layout for editor and terminal.
+        let splitResizeFrame = 0;
+        function resizeSplitPanels(force = false) {
+          splitResizeFrame = 0;
+          var size = calculate_size(self);
+          term.resize(size[0], size[1]);
+          resizeActiveWorkspace(force);
+          window.dispatchEvent(new CustomEvent('espide-workspace-resized'));
+        }
+        // Mouse/touch events can outpace painting. Process only the latest size
+        // once per frame, without repeatedly measuring fonts or hidden editors.
+        function scheduleSplitResize() {
+          if (!splitResizeFrame) {
+            splitResizeFrame = requestAnimationFrame(() => resizeSplitPanels());
+          }
+        }
+        function finishSplitResize() {
+          cancelAnimationFrame(splitResizeFrame);
+          // Flush the final size even if the last animation frame has not run.
+          resizeSplitPanels(true);
+        }
         Split(['#editor_div', '#terminal_div'], {
           direction: 'vertical',
           sizes: [85, 15],
           gutterSize: 6,
           cursor: 'row-resize',
-          // Resize editors when dragging ends.
-          onDragEnd: function(sizes) {
-            var size = calculate_size(self);
-            term.resize(size[0], size[1]);
-            editor.renderer.updateFontSize?.();
-            editor.resize();
-            onresize();
-            window.dispatchEvent(new CustomEvent('espide-workspace-resized'));
-          },
-          // Resize editors while dragging.
-          onDrag: function(sizes) {
-            var size = calculate_size(self);
-            term.resize(size[0], size[1]);
-            editor.renderer.updateFontSize?.();
-            editor.resize();
-            onresize();
-            window.dispatchEvent(new CustomEvent('espide-workspace-resized'));
-          }
+          onDragEnd: finishSplitResize,
+          onDrag: scheduleSplitResize
         });
 
         var size = calculate_size(self);
@@ -5384,6 +5454,14 @@
 
         // Forward terminal input to the device.
         term.on('data', function(data) {
+            if (window.ESPIDE_BLOCKLY_DEBUG?.ownsInput()) {
+              if (data.includes('\x03')) stopCode();
+              return;
+            }
+            if (window.ESPIDE_DASHBOARD_REPL?.isActive()) {
+              if (data.includes('\x03')) stopCode();
+              return;
+            }
             if (isEditorConnected())
             {
               mp().sendData(data);
@@ -5410,6 +5488,7 @@
           trashcan: true,
           media: './media/'
         });
+        window.ESPIDE_BREAKPOINTS?.attach(demoWorkspace);
         window.addEventListener('resize', onresize, false);
         onresize();
         Blockly.svgResize(demoWorkspace);
@@ -5447,6 +5526,7 @@
             webrepl: isWsConnected()
           }),
           onWorkspaceLayout: (workspace) => {
+            window.ESPIDE_BREAKPOINTS?.refresh(workspace);
             onresize();
             Blockly.svgResize(workspace);
           }
@@ -8625,88 +8705,9 @@
 
   </script>
   <title>ESP IDE</title>
+  <link rel="stylesheet" href="css/ui_theme_tokens.css">
   <style type="text/css" media="screen">
-    :root {
-      --ui-font-family: Geneva, Arial, "Segoe UI", sans-serif;
-      --ui-bg: #f6f6f6;
-      --ui-bg-soft: #e6e6e6;
-      --ui-bg-panel: #f6f6f6;
-      --ui-bg-elevated: #ffffff;
-      --ui-bg-input: #fafafa;
-      --ui-border: #a8a8a8;
-      --ui-border-soft: #d0d7de;
-      --ui-text: #1f2328;
-      --ui-text-muted: #4b5563;
-      --ui-accent: #3f51b5;
-      --ui-accent-contrast: #ffffff;
-      --ui-hover: #e5e7eb;
-      --ui-shadow: rgba(0, 0, 0, 0.4);
-      --toolbox-bg: #f6f6f6;
-      --toolbox-flyout-bg: #f6f6f6;
-      --toolbox-text: #1f2328;
-      --toolbox-hover: #ebebeb;
-      --toolbox-selected: #d4d4d4;
-      --workspace-bg: #ffffff;
-      --workspace-stroke: #c6c6c6;
-      --button-bg: #f6f6f6;
-      --button-border: #a8a8a8;
-      --button-hover: #e5e5e5;
-      --button-text: #1f2328;
-      --tab-bg: #ffffff;
-      --tab-border: #a5a5a5;
-      --tab-active-outline: #b9b9b9;
-      --terminal-bg: #000000;
-      --terminal-border: #000000;
-      --dialog-bg: #ffffff;
-      --dialog-border: #666666;
-      --loading-bg: #f6f6f6;
-      --loading-ring: #3f51b5;
-      --loading-ring-track: rgba(63, 81, 181, 0.2);
-      --topbar-bg: #f6f6f6;
-      --theme-color: #f6f6f6;
-    }
 
-    html.theme-dark {
-      color-scheme: dark;
-      --ui-bg: #202124;
-      --ui-bg-soft: #38393b;
-      --ui-bg-panel: #202124;
-      --ui-bg-elevated: #292a2d;
-      --ui-bg-input: #38393b;
-      --ui-border: #4d4d4d;
-      --ui-border-soft: #46474d;
-      --ui-text: #e3e3e3;
-      --ui-text-muted: #9aa4af;
-      --ui-accent: #5f5f5f;
-      /* Active controls use the medium-gray accent; light text preserves
-         readable contrast throughout the dark application theme. */
-      --ui-accent-contrast: #ffffff;
-      --ui-hover: #46474d;
-      --ui-shadow: rgba(0, 0, 0, 0.6);
-      --toolbox-bg: #202124;
-      --toolbox-flyout-bg: #202124;
-      --toolbox-text: #e3e3e3;
-      --toolbox-hover: #38393b;
-      --toolbox-selected: #494a4d;
-      --workspace-bg: #181818;
-      --workspace-stroke: #323232;
-      --button-bg: #292a2d;
-      --button-border: #4c4d4f;
-      --button-hover: #38393b;
-      --button-text: #e3e3e3;
-      --tab-bg: #292a2d;
-      --tab-border: #323232;
-      --tab-active-outline: #46474d;
-      --terminal-bg: #000000;
-      --terminal-border: #202020;
-      --dialog-bg: #202124;
-      --dialog-border: #4d4d4d;
-      --loading-bg: #181818;
-      --loading-ring: #6ea8ff;
-      --loading-ring-track: rgba(110, 168, 255, 0.25);
-      --topbar-bg: #202124;
-      --theme-color: #181818;
-    }
 
     html, body { height: 100%; }
     body {

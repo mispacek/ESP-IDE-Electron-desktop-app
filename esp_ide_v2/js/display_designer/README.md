@@ -638,13 +638,13 @@ python esp_ide_v2/tools/build-default-font-catalog.py
 The scene-format regression test does not require a browser:
 
 ```text
-node --test esp_ide_v2/js/display_designer/display_designer.test.cjs
-node --test esp_ide_v2/js/display_designer/blockly_integration.test.cjs
-node --test esp_ide_v2/js/display_designer/bitmap_codec.test.cjs
-node --test esp_ide_v2/js/display_designer/scene_compiler.test.cjs
-node --test esp_ide_v2/js/display_designer/default_font_catalog.test.cjs
-node --test esp_ide_v2/js/display_designer/mfnt_codec.test.cjs
-node --test esp_ide_v2/js/display_designer/font_rasterizer.test.cjs
-node --test esp_ide_v2/js/display_designer/live_preview.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/display_designer.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/blockly_integration.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/bitmap_codec.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/scene_compiler.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/default_font_catalog.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/mfnt_codec.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/font_rasterizer.test.cjs
+node --test esp_ide_v2/tests/js/display_designer/live_preview.test.cjs
 python esp_ide_v2/js/display_designer/espide_monofont_test.py
 ```

@@ -1,0 +1,17 @@
+PORT COM15 PERIOD_MS 100 POINTS 5 SNAPSHOTS 100 HOST_WRITES 2 READ_REQUESTS 0
+FLOAT_WRITE_OBSERVED True SETPOINT_WRITE_OBSERVED True
+DASHBOARD_USB_DEMO_END
+
+loops 2000 writes 2 missed 3
+
+service_avg_us 295.532 service_max_us 6098 busy_max_us 6125
+
+ram_before 100096 ram_after_gc 99872
+
+rx_max_us 5889 prepare_max_us 2101 tx_max_us 896
+
+frames 100 errors 0 period_ms 100
+
+
+DASHBOARD_RAM_CLEANED
+FRIENDLY_REPL_RESTORED PORT_CLOSED

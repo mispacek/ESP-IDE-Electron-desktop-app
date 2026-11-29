@@ -1,0 +1,19 @@
+{
+  "board": "ESP32-C3",
+  "port": "COM15",
+  "transport": "USB",
+  "period_ms": 50,
+  "samples": 69,
+  "seconds": 4.04,
+  "last": [
+    35133,
+    0.75,
+    false,
+    "Hello <end>"
+  ],
+  "pause_resume": true,
+  "namespace": "0.75 False Hello <end>",
+  "library_bytes": 9832,
+  "library_sha256": "f8a645e001017238262d44aa104baf962ae0bd265906e1d0501f5101a8c9a95d",
+  "backup": "/lib/espide_dashboard.py.bak-1792780107876749000"
+}

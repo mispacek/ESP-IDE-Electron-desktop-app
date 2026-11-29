@@ -1,0 +1,10 @@
+hello	~H02A1B2C3D4*4C\n
+info	~h02A1B2C3D412345678*49\n
+read	~?12345678*E6\n
+write_int	~=1234567800:42*17\n
+write_float	~=1234567801:AAAAAAAAwD8*06\n
+write_bool	~=1234567802:1*4D\n
+write_text	~=1234567803:xb1sdcWlb3XEjWvDvQ==*B8\n
+write_empty	~=1234567803:*88\n
+snapshot	~!12345678:KgAAAAAAAAAAAMA/AQ==,xb1sdcWlb3XEjWvDvQ==*16\n
+error	~-12345678T*55\n

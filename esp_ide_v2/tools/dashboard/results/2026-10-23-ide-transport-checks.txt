@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: usb: actual driver sends frames and resumes ordinary REPL after release
+ok 1 - usb: actual driver sends frames and resumes ordinary REPL after release
+  ---
+  duration_ms: 41.0695
+  ...
+# Subtest: ble: actual driver sends frames and resumes ordinary REPL after release
+ok 2 - ble: actual driver sends frames and resumes ordinary REPL after release
+  ---
+  duration_ms: 52.2823
+  ...
+# Subtest: ws: actual driver sends frames and resumes ordinary REPL after release
+ok 3 - ws: actual driver sends frames and resumes ordinary REPL after release
+  ---
+  duration_ms: 32.8382
+  ...
+# Subtest: changing the active connection rejects stale writes and releases the old driver
+ok 4 - changing the active connection rejects stale writes and releases the old driver
+  ---
+  duration_ms: 33.3773
+  ...
+# Subtest: disconnect waits for dashboard cleanup, then invokes the original disconnect
+ok 5 - disconnect waits for dashboard cleanup, then invokes the original disconnect
+  ---
+  duration_ms: 18.1079
+  ...
+# Subtest: closing during preparation aborts startup and completes REPL cleanup once
+ok 6 - closing during preparation aborts startup and completes REPL cleanup once
+  ---
+  duration_ms: 333.2896
+  ...
+# Subtest: marker search tolerates logs, fragmented frames and a replaced header
+ok 7 - marker search tolerates logs, fragmented frames and a replaced header
+  ---
+  duration_ms: 1.0628
+  ...
+# Subtest: numeric layout and text containing markers survive without escaping frames
+ok 8 - numeric layout and text containing markers survive without escaping frames
+  ---
+  duration_ms: 0.915
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 564.5267

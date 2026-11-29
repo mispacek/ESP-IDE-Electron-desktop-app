@@ -1,0 +1,2 @@
+# Keep the firmware module's byte limit stable on Windows checkouts.
+lib/espide_dashboard.py text eol=lf

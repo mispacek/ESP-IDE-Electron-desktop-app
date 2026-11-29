@@ -1,0 +1,22 @@
+DASHBOARD_PROTOCOL_CHECK_START v=1
+PASS crc_reference
+PASS shared_python_javascript_vectors
+PASS all_point_types
+PASS int32_-2147483648
+PASS int32_2147483647
+PASS native_float_roundtrip
+NATIVE_FLOAT_TOKEN 1.2345679
+PASS unicode_64_scalars_256_bytes
+PASS empty_string
+PASS utf8_bom_preserved
+PASS invalid_utf8_and_base64_rejected
+PASS byte_stream_noise_resync_crlf
+RAM_BEFORE_MIXED_FRAME 84592
+PASS mixed_15_points_one_maximum_text
+MIXED_FRAME_BYTES 430
+MIXED_DECODER_CAPACITY 647
+RAM_AFTER_MIXED_FRAME_GC 84144
+PASS lost_ack_no_second_action
+PASS program_reset_visible
+PASS previous_run_ticket_rejected
+DASHBOARD_PROTOCOL_CHECK_END

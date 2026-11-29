@@ -1,0 +1,10 @@
+USB_ACK_RTT [{"kind": "i", "bytes": 24, "ack_ms": 11.974}, {"kind": "f", "bytes": 33, "ack_ms": 14.52}, {"kind": "b", "bytes": 23, "ack_ms": 9.997}, {"kind": "s", "bytes": 30, "ack_ms": 14.886}, {"kind": "s", "bytes": 110, "ack_ms": 40.11}, {"kind": "s", "bytes": 366, "ack_ms": 124.538}, {"kind": "i", "bytes": 24, "ack_ms": 9.442}, {"kind": "f", "bytes": 33, "ack_ms": 14.919}, {"kind": "b", "bytes": 23, "ack_ms": 10.058}, {"kind": "s", "bytes": 30, "ack_ms": 14.85}, {"kind": "s", "bytes": 110, "ack_ms": 39.727}, {"kind": "s", "bytes": 366, "ack_ms": 124.745}, {"kind": "i", "bytes": 24, "ack_ms": 65.432}, {"kind": "f", "bytes": 33, "ack_ms": 18.528}, {"kind": "b", "bytes": 23, "ack_ms": 10.09}, {"kind": "s", "bytes": 30, "ack_ms": 14.378}, {"kind": "s", "bytes": 110, "ack_ms": 40.79}, {"kind": "s", "bytes": 366, "ack_ms": 123.682}]
+ACK_COUNT 18 MIN_MS 9.442 MEDIAN_MS 14.9025 MAX_MS 124.745
+RX_PROBE_DONE (sysname='esp32', nodename='esp32', release='1.29.0', version='4de8506787 on 2026-10-21', machine='ESP32C3 module with ESP32-C3')
+
+STATS_idle_write_snapshot [[477, 240488, 2436], [18, 87019, 8649], [3, 7415, 2599]] writes 18 missed 3 errors 0 frames 3
+
+FINAL 42 2.5 True 64
+
+>
+FRIENDLY_REPL_RESTORED PORT_CLOSED

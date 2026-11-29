@@ -134,7 +134,7 @@ class MicroPythonWebREPL {
     }
 
     if (!this.mute_terminal) {
-      this.terminal.write(decoded);
+      this.terminal.write(window.ESPIDE_BLOCKLY_DEBUG?.filter(decoded, this) ?? decoded);
     }
   }
 
@@ -145,16 +145,16 @@ class MicroPythonWebREPL {
         return;
       }
       if (data instanceof ArrayBuffer) {
-        this._handleIncomingText(this._decoder.decode(new Uint8Array(data)));
+        this._handleIncomingText(this._decoder.decode(new Uint8Array(data), {stream: true}));
         return;
       }
       if (ArrayBuffer.isView(data)) {
-        this._handleIncomingText(this._decoder.decode(data));
+        this._handleIncomingText(this._decoder.decode(data, {stream: true}));
         return;
       }
       if (typeof Blob !== 'undefined' && data instanceof Blob) {
         data.arrayBuffer().then((ab) => {
-          this._handleIncomingText(this._decoder.decode(new Uint8Array(ab)));
+          this._handleIncomingText(this._decoder.decode(new Uint8Array(ab), {stream: true}));
         }).catch(() => {});
       }
     } catch (_) {}
@@ -222,6 +222,7 @@ class MicroPythonWebREPL {
         };
 
         this.socket.onclose = () => {
+          window.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
           const wasConnecting = this._connecting;
           const waitingReject = this._openReject;
           const expected = this._expectingDisconnect;
@@ -250,6 +251,7 @@ class MicroPythonWebREPL {
 
       this.terminal.write('\x1b[32m' + replWsT('repl.ws.connected') + '\x1b[m');
 
+      if (!config.passive) {
       this.mute_terminal = true;
       await this.sendData('\r\x03');
       await delay(100);
@@ -260,6 +262,7 @@ class MicroPythonWebREPL {
       this.mute_terminal = false;
       await this.sendData('\x02');
       await delay(50);
+      }
 
       this._ui(STATE.CONNECTED);
     } catch (error) {
@@ -276,6 +279,7 @@ class MicroPythonWebREPL {
   }
 
   async disconnect() {
+    window.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     try {
       this._expectingDisconnect = true;
       if (!this.socket) {

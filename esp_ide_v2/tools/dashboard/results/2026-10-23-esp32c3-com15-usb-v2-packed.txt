@@ -1,0 +1,15 @@
+PORT COM15 PERIOD_MS 100 SNAPSHOTS 94 HOST_WRITES 2
+FLOAT_WRITE_OBSERVED True PROGRAM_ACTION_RESET_OBSERVED True
+DASHBOARD_USB_DEMO_END
+
+loops 1939 writes 2 actions 1 missed 95
+
+service_avg_us 593.55596 service_max_us 13550 busy_max_us 13595
+
+ram_before 103968 ram_after_gc 103632
+
+rx_max_us 7974 prepare_max_us 10848 tx_max_us 861
+
+
+DASHBOARD_RAM_CLEANED
+FRIENDLY_REPL_RESTORED PORT_CLOSED

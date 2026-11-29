@@ -6,6 +6,51 @@ Tento adresář záměrně neobsahuje profilový editor, ZIP balíčky, hashovac
 vrstvu ani obecnou podporu více procesorů. Scéna je obyčejný JSON soubor a
 distribuční filesystém se načítá přímo z `simulator_lite/filesystem/files.lst`.
 
+V integrovaném ESP IDE lze v Nastavení → Ladění programu zapnout zvýrazňování
+bloků nebo zpomalení o 100 / 250 / 500 / 1000 ms. Volba se použije při dalším spuštění
+blokového programu. Ladicí zprávy zůstávají skryté v terminálu; při ukončení,
+chybě nebo restartu simulátoru se zvýraznění zruší.
+
+Přes kontextové menu příkazového bloku lze před spuštěním přidat pevný
+breakpoint. Při zapnutém ladění se před blokem otevře přesouvatelný panel
+s globálními Blockly proměnnými a tlačítky Pokračovat / Další blok.
+Breakpointy vyžadují sdílenou paměť (`SharedArrayBuffer`); jejich povely
+procházejí přímo do sdíleného slotu, nikoli do čekající fronty Workeru.
+Stop vždy ukončí běh; panel ponechá poslední hodnoty a symbol zastavení,
+zavřít jej lze křížkem. Breakpointy se ukládají do projektu;
+jejich změna se použije až po novém spuštění programu.
+
+Přepínač **Zastavovat na breakpointech** v ladicím panelu mění chování za běhu.
+Vypnutí při zastavení program rovnou rozběhne; pevné breakpointy pak odesílají
+stejný kompaktní snímek jako sledovací body a pokračují bez čekání. Zapnutí
+zastaví program na nejbližším následujícím breakpointu. Panel do přijetí
+potvrzení ukazuje čekající změnu režimu. Samostatné sledovací body nezastavují
+ani při zapnutém přepínači. Nové spuštění vždy začíná se zastavováním zapnutým.
+
+Kontextové menu nabízí také **sledovací bod (tracepoint)**. Ten při každém
+průchodu odešle jeden kompaktní snímek globálních Blockly proměnných a pokračuje
+bez čekání, potvrzování nebo časového omezení. Panel zobrazuje poslední snímek
+a změny proti předchozím zobrazeným hodnotám. Čísla se přenášejí jako čísla;
+texty a složité objekty mají omezený náhled stejně jako u breakpointů.
+Breakpoint a sledovací bod se na stejném bloku vzájemně nahrazují.
+
+Oba typy bodů sdílejí jeden odesílač a posílají hodnoty v kompaktním JSON poli
+v abecedním pořadí názvů proměnných. Tracepoint používá rámec
+`\x1eDBGxx:blok:[hodnoty]\x1f`, breakpoint
+`\x1eDBGxx:p:blok:pauza:[hodnoty]\x1f`. Číslo pauzy chrání před opožděnými
+povely. Ovládání se povolí až po přijetí a ověření celého snímku; samostatné
+zprávy jednotlivých proměnných a potvrzení kompletnosti se neposílají.
+USB odesílač zapisuje rámce po nejvýše 64 bajtech kvůli kompatibilitě
+s výstupem některých firmwarů. Nepřidává prodlevy ani bajty do přenosu.
+Program bez proměnných odesílá přímo prázdné pole; nevkládá se do něj
+formátovač hodnot, import JSON/math ani seznam názvů proměnných.
+
+Stejný ladicí protokol používá IDE také přes USB, BLE a WebREPL. Fyzické
+přenosy přijímají povely pro krok a pokračování přes standardní MicroPython
+stdin (BLE REPL musí podporovat dupterm). Rychlost tracepointů není omezena;
+přenos a formátování přesto spotřebovávají čas a při přetížení spojení mohou
+snímky chybět. IDE při neúplném rámci hledá nový začátek zprávy.
+
 ## Spuštění
 
 Přes Apache:
@@ -209,3 +254,24 @@ je proto použitelný ve standalone stránce i v ukotveném panelu ESP IDE.
   mimo tento kód.
 - Offline precache simulátoru zatím není součástí ESP IDE cache; standalone
   stránka se načítá z `/simulator_lite/` přes Apache.
+
+
+### Dashboard integration
+
+The integrated ESP IDE dashboard supports the Simulator target with the same
+Blockly blocks and dashboard wire protocol as physical devices. Run the program
+before attaching the panel. A shared-memory-capable, cross-origin-isolated browser
+is required for commands to reach Python while it is executing a blocking loop.
+
+`filesystem/espide_dashboard.py` is the unmodified device library; keep this copy
+up to date manually and retain its `/lib/` entry in `filesystem/files.lst`.
+`runtime/dashboard-transport.py` adapts its default I/O factory to the simulator
+and supplies the missing `os.urandom` using the browser random generator.
+`core/dashboard-channel.js` provides a bounded single-producer/single-consumer
+shared queue. Restart creates a fresh queue and invalidates old panel leases.
+
+Deploy the updated IDE index, dashboard transport and locale files, plus the
+updated Simulator Lite bridges, Worker, shared-channel module, Python adapter,
+library and files.lst. Upload the IDE index last to publish the new cache version.
+Block highlighting can run alongside the dashboard. Breakpoint/tracepoint value
+sessions retain the existing exclusive dashboard ownership rule.

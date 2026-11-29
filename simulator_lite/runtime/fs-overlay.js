@@ -6,6 +6,8 @@ export const DEFAULT_PERSISTENCE_EXCLUDES = Object.freeze([
   '/tmp',
   '/lib/machine.py',
   '/lib/_simulator_wasm_compat.py',
+  '/lib/_simulator_dashboard_transport.py',
+  '/lib/espide_dashboard.py',
   '/lib/neopixel.py',
 ]);
 

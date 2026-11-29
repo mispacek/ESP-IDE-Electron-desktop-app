@@ -1,0 +1,89 @@
+ M blockly-6.20210701.0/blockly_compressed.js
+ M blockly-6.20210701.0/blockly_uncompressed.js
+ M blockly-6.20210701.0/blocks/mpy_blocks.js
+ M blockly-6.20210701.0/blocks_compressed.js
+ M blockly-6.20210701.0/blocks_compressed.js.map
+ M blockly-6.20210701.0/cs.js
+ M blockly-6.20210701.0/dart_compressed.js
+ M blockly-6.20210701.0/de.js
+ M blockly-6.20210701.0/en.js
+ M blockly-6.20210701.0/es.js
+ M blockly-6.20210701.0/generators/python/mpy.js
+ M blockly-6.20210701.0/javascript_compressed.js
+ M blockly-6.20210701.0/lua_compressed.js
+ M blockly-6.20210701.0/msg/json/en.json
+ M blockly-6.20210701.0/php_compressed.js
+ M blockly-6.20210701.0/python_compressed.js
+ M blockly-6.20210701.0/python_compressed.js.map
+AM blockly-6.20210701.0/tests/node/dashboard.test.cjs
+ M esp_ide_v2/i18n/cs.json
+ M esp_ide_v2/i18n/de.json
+ M esp_ide_v2/i18n/en.json
+ M esp_ide_v2/i18n/es.json
+ M esp_ide_v2/index.html
+ M esp_ide_v2/js/blocks_compressed.js
+ M esp_ide_v2/js/cs.js
+AM esp_ide_v2/js/dashboard_host.js
+AM esp_ide_v2/js/dashboard_model.js
+AM esp_ide_v2/js/dashboard_panel.css
+AM esp_ide_v2/js/dashboard_panel.html
+AM esp_ide_v2/js/dashboard_panel.js
+AM esp_ide_v2/js/dashboard_repl.js
+AM esp_ide_v2/js/dashboard_repl.test.cjs
+AM esp_ide_v2/js/dashboard_session.js
+AM esp_ide_v2/js/dashboard_session.test.js
+A  esp_ide_v2/js/dashboard_vendor/LICENSE
+A  esp_ide_v2/js/dashboard_vendor/README.md
+A  esp_ide_v2/js/dashboard_vendor/gridstack-all.js
+A  esp_ide_v2/js/dashboard_vendor/gridstack.min.css
+ M esp_ide_v2/js/de.js
+ M esp_ide_v2/js/en.js
+ M esp_ide_v2/js/es.js
+ M esp_ide_v2/js/new_menu.js
+ M esp_ide_v2/js/python_compressed.js
+ M esp_ide_v2/js/service_worker_startup.test.cjs
+ M esp_ide_v2/sw.js
+ M esp_ide_v2/toolbox.xml
+ M esp_ide_v2/toolbox_ESP32.xml
+ M esp_ide_v2/toolbox_ESP32C3.xml
+ M esp_ide_v2/toolbox_ESP32C6.xml
+ M esp_ide_v2/toolbox_ESP32S3.xml
+ M esp_ide_v2/toolbox_ESP32S3_robo_board.xml
+ M esp_ide_v2/toolbox_ESP8266.xml
+ M esp_ide_v2/toolbox_ESPBIT.xml
+ M esp_ide_v2/toolbox_Generic.xml
+ M esp_ide_v2/toolbox_RP2040.xml
+ M esp_ide_v2/toolbox_RP2040_picoed.xml
+ M esp_ide_v2/toolbox_RP2350.xml
+A  esp_ide_v2/tools/dashboard/.gitattributes
+AM esp_ide_v2/tools/dashboard/IDE.md
+AM esp_ide_v2/tools/dashboard/MODULE.md
+AM esp_ide_v2/tools/dashboard/README.md
+A  esp_ide_v2/tools/dashboard/debug_protocol.js
+A  esp_ide_v2/tools/dashboard/examples/five_variables.py
+AM esp_ide_v2/tools/dashboard/lib/espide_dashboard.py
+AM esp_ide_v2/tools/dashboard/usb-demo.html
+A  esp_ide_v2/tools/dashboard/usb-demo.js
+?? ESP-IDE-Electron-desktop-app/
+?? esp_ide_v2/tools/dashboard/PROTOCOL-V2.md
+?? esp_ide_v2/tools/dashboard/PROTOCOL.md
+?? esp_ide_v2/tools/dashboard/baseline.py
+?? esp_ide_v2/tools/dashboard/build_module.py
+?? esp_ide_v2/tools/dashboard/debug_protocol.py
+?? esp_ide_v2/tools/dashboard/debug_protocol.test.js
+?? esp_ide_v2/tools/dashboard/module_api.py
+?? esp_ide_v2/tools/dashboard/periodic_runtime.py
+?? esp_ide_v2/tools/dashboard/protocol.js
+?? esp_ide_v2/tools/dashboard/protocol.py
+?? esp_ide_v2/tools/dashboard/protocol.test.js
+?? esp_ide_v2/tools/dashboard/protocol_device_checks.py
+?? esp_ide_v2/tools/dashboard/results/
+?? esp_ide_v2/tools/dashboard/runtime_prototype.py
+?? esp_ide_v2/tools/dashboard/test_baseline.py
+?? esp_ide_v2/tools/dashboard/test_dashboard_module.py
+?? esp_ide_v2/tools/dashboard/test_periodic_runtime.py
+?? esp_ide_v2/tools/dashboard/test_protocol.py
+?? esp_ide_v2/tools/dashboard/usb_demo_host.py
+?? esp_ide_v2/tools/dashboard/vectors.tsv
+?? layerling-upstream-cs/
+?? layerling/

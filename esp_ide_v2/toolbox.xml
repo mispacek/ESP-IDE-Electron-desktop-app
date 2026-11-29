@@ -570,6 +570,7 @@
     <category name="Program"  colour="#00979d" data-i18n-name="toolbox.categories.program">
         <block type="program_start"></block>
         <block type="program_loop"></block>
+        <block type="espide_dashboard"></block>
         <block type="python_try_catch"></block>
         <block type="python_catch_err"></block>
         <block type="program_section"></block>

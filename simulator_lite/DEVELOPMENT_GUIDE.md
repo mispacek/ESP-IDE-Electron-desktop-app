@@ -888,7 +888,7 @@ Přidej malou verzi protokolu a capabilities do události `ready`, například:
 ```js
 {
   protocolVersion: 1,
-  runtimeVersion: '1.28.0-6',
+  runtimeVersion: '1.29.0-6',
   capabilities: { ... }
 }
 ```

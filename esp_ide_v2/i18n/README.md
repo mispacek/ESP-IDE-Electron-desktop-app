@@ -59,7 +59,7 @@ adresář ani externí dokumentace nejsou součástí tohoto balíčku.
 Z adresáře `esp_ide_v2`:
 
 ```powershell
-node --test js/spanish_locale.test.cjs js/blockly_startup.test.cjs
+node --test tests/js/spanish_locale.test.cjs tests/js/blockly_startup.test.cjs
 powershell -ExecutionPolicy Bypass -File tools/test-local-ai.ps1
 ```
 

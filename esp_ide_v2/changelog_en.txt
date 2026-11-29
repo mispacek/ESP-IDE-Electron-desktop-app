@@ -1,7 +1,60 @@
-[22.10.2026] 2.1.34
-- Fixed Electron installation from older online add-on catalogs by relaying the actual record through postMessage without guessing the filename.
-- Direct USB connections in Electron now offer the MicroPython installer when no port is selected.
-- Aligned the release label to 2026-10-22-v2.1.34 and installer package version to 2.1.34.
+[08.11.2026] 2.1.113
+- Added Czech and English release history covering the debugger, editor performance improvements, the MicroPython update and dashboard support in the simulator.
+
+[08.11.2026] 2.1.112_beta
+- The floating dashboard can now be dragged using the entire top header, including empty space and padding. Maximize and close buttons remain independently usable; arrow-key movement and window resizing are preserved.
+- Fixed the floating dashboard gradually growing when moved because its border was counted in the window dimensions.
+
+[08.11.2026] 2.1.110_beta
+- Added the missing Dashboard block to the Program category in the simulator toolbox.
+
+[08.11.2026] 2.1.109_beta
+- The dashboard now supports the Simulator target: live values and charts, plus variable writes through dashboard controls while the program is running.
+- Added panel attachment and reattachment without stopping the program, project run/stop controls from the dashboard, and connection cleanup when the simulator restarts.
+- Added the same espide_dashboard.py library used on physical devices to the simulator filesystem. Its source and wire protocol are not forked for the simulator; a separate adapter supplies the required communication. The library copy is updated manually.
+- Communication with the running simulator requires shared memory (SharedArrayBuffer). The dashboard supports simultaneous active-block highlighting and program slowdown; simultaneous breakpoint and tracepoint sessions remain blocked in this version.
+
+[08.11.2026] 2.1.106_beta
+- Updated the simulator's MicroPython WebAssembly runtime from 1.28.0-6 to 1.29.0-6. The JavaScript module and WASM binary are updated together; synchronized runtime version information and refreshed the cache version.
+
+[08.11.2026] 2.1.105_beta
+- Added compatibility checks between the IDE, simulator frame and Worker. Mixed file versions are rejected during initialization with a specific error message; breakpoints are prepared only after the simulator explicitly confirms support.
+- Updated entry-page and Service Worker cache headers and advanced the shared asset version so updates also fetch fresh simulator files. Added CS/EN/DE/ES translations for diagnostic messages.
+
+[08.11.2026] 2.1.104_beta
+- Added highlighting of the block currently being executed. The new menu includes Program debugging below Save backup, with Off, Immediate, Block/100ms, Block/250ms, Block/500ms and Block/1s modes. Missing settings default to Off.
+- Shortened debug markers to frames starting with DBG and a run identifier. Added simulator highlighting and slowdown support; shortened option labels to fit the menu.
+- Added breakpoints configured on blocks before uploading a program. Execution pauses before the marked block; the debug panel provides Continue and Next block actions and displays global variable values.
+- The debug panel follows the ESP IDE style, with stable action-button positions and icons for program state and actions. Fixed centering of the next-block icon; controls no longer move with the length of the block description.
+- Reduced generated debugging Python. Programs without breakpoints omit pause handling; programs without watched variables omit unnecessary value formatting.
+- Added highlighting of changed variable values and display of the previous value. Variables in the debug panel are sorted alphabetically.
+- Added tracepoints: marked blocks send variable snapshots without pausing the program or artificially limiting transmission frequency. The panel displays the latest complete snapshot.
+- Unified debugging support across USB, Bluetooth, WebREPL and the simulator. Frames are handled correctly when split across multiple received chunks; stale and incomplete snapshots do not replace current values.
+- Expanded the debug panel's drag area to the full header except its buttons.
+- Added the Stop at breakpoints option. While running, users can switch between pausing and continuously sending breakpoint values without uploading the program again, then return to stepping.
+- Breakpoints and tracepoints share a compact value-transfer format and Python emitter. Long USB snapshots are written in small chunks to prevent data loss; UTF-8 and long values remain correctly handled.
+- The debugging menu now uses the project's debugging.png icon. Added debugger files to the offline cache, refreshed asset packs and supplied CS/EN/DE/ES translations.
+- Fixed text-editor sizing when changing terminal height: text no longer remains hidden behind the terminal. Subsequently reduced unnecessary layout calculations and updates while dragging the divider, making resizing substantially smoother.
+
+[25.10.2026] 2.1.71_beta
+- Opening a dashboard automatically attaches it to an already connected board without interrupting the program. A single activation request waits for the first reply without a timeout or repeated requests; waiting can be cancelled at any time. Dashboard editing and project execution remain available while waiting.
+
+[25.10.2026] 2.1.70_beta
+- Fixed decimal formatting of received dashboard values, particularly sliders after device updates. Numeric widgets, slider previews, chart axis labels and gauge bounds now share formatting based on the configured precision. Negative zero is displayed as zero; original data and transmission precision are preserved.
+- Widget buttons now occupy most of their available area and have larger labels. In short widgets, the button takes precedence over the secondary current-value display for easier touch operation.
+
+[24.10.2026] 2.1.69_beta
+- Clarified dashboard data-point communication direction labels: Read from processor, Write to processor, and Read and write. Updated the corresponding CZ/EN/DE/ES labels.
+
+[24.10.2026] 2.1.68_beta
+- Added a Dashboard block in the Program category with a button to open a control panel for a running program. The dashboard is also available from the Device menu and uses the connected USB, Bluetooth or WebREPL driver.
+- Data points are managed separately from widgets. One signal can feed a chart and a value display while also being controlled by a slider. Supports integers, floating-point numbers, booleans and strings up to 64 characters; display inputs may use expressions, while writable inputs use variables.
+- The visual editor supports dragging and resizing value displays, status indicators, numeric and text inputs, sliders with +/− buttons and direct numeric entry, switches, buttons, charts and gauges. Widgets can be removed using their trash icon or the Delete key. Layouts are saved with the project.
+- The dashboard can switch to a small floating window for monitoring values while programming. It follows the IDE light/dark theme and CZ/EN/DE/ES translations. A project can contain multiple independent dashboards.
+- Added refresh choices of 50/100/250/500/1000 ms, per-chart history limits of 2–10,000 points and configuration export/import as .espdash.json. The last-update indicator includes milliseconds; long gaps between samples are not treated as connection failures.
+- Added a standalone HMI at dashboard.html using the same widgets and protocol. It connects to an already running program without sending interruption commands and does not upload programs. Configuration can be loaded from a file or the device.
+- Saving configuration to the device for standalone HMI use is optional and disabled by default. Enabled dashboards are stored together in a single dashboard.json when the project is uploaded. The espide_dashboard.py library belongs in firmware or /lib and is not overwritten when the IDE runs a project.
+- Cleaned up mandatory offline caching: the IDE dashboard uses runtime files in js/ without depending on tools/. Development demos, the device Python library and standalone-HMI-only files are not required to complete the cache. Tests were moved from the runtime js/ directory to tests/js/.
 
 [20.10.2026] 2.1.33_beta
 - Fixed digital input code generation when a variable or expression supplies the GPIO number. Pull-up/pull-down configuration now runs at the block's position, including inside loops; reads reuse a cached Pin object keyed by the actual GPIO number and preserve the input configuration. Code generation for literal GPIO numbers is unchanged.

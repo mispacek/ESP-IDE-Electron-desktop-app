@@ -8,12 +8,18 @@
   Header always set Cross-Origin-Embedder-Policy "require-corp"
   Header always set Cross-Origin-Resource-Policy "same-origin"
 
-  # HTML nese jedinou APP_VERSION a sw.js z ni odvozuje cache. Tyto dva
-  # soubory se proto musi pri online startu vzdy revalidovat. CacheStorage
-  # Service Workeru tim neni dotcena a offline fallback zustava funkcni.
+  # Entry points carry the cache version and must be revalidated online.
+  # Clear regular response headers too: hosting defaults may otherwise append
+  # a conflicting positive max-age. Service Worker offline caching is unchanged.
   <FilesMatch "^(index\.html|sw\.js)$">
+    Header unset Cache-Control
+    Header unset Pragma
+    Header unset Expires
     Header always set Cache-Control "no-cache, max-age=0, must-revalidate"
     Header always set Pragma "no-cache"
     Header always set Expires "0"
+    <IfModule mod_expires.c>
+      ExpiresActive Off
+    </IfModule>
   </FilesMatch>
 </IfModule>

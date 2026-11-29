@@ -23,7 +23,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'blockly_project_dependencies.js syntax check failed.' }
   & node --check 'tools/espide-mcp/src/server.mjs'
   if ($LASTEXITCODE -ne 0) { throw 'ESP IDE MCP server syntax check failed.' }
-  & node --test 'js/asset_packs.test.cjs' 'js/blockly_project_dependencies.test.cjs' 'js/blockly_startup.test.cjs' 'js/spanish_locale.test.cjs' 'js/service_worker_startup.test.cjs' 'js/startup_metrics.test.cjs' 'js/repl_web_usb_serial.test.cjs' 'js/telemetry.test.cjs' 'tools/analytics/daily_report.test.cjs'
+  & node --test 'tests/js/asset_packs.test.cjs' 'tests/js/blockly_project_dependencies.test.cjs' 'tests/js/blockly_startup.test.cjs' 'tests/js/spanish_locale.test.cjs' 'tests/js/service_worker_startup.test.cjs' 'tests/js/startup_metrics.test.cjs' 'tests/js/repl_web_usb_serial.test.cjs' 'tests/js/telemetry.test.cjs' 'tools/analytics/daily_report.test.cjs'
   if ($LASTEXITCODE -ne 0) { throw 'Local JavaScript tests failed.' }
 
   Write-Host '[2/5] MCP and ESPIDE_AI tests'

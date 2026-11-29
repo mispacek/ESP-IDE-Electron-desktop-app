@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard</title>
+<link rel="stylesheet" href="dashboard_vendor/gridstack.min.css">
+<link rel="stylesheet" href="dashboard_panel.css">
+<main id="app">
+  <header class="toolbar">
+    <select id="dashboard-select" hidden></select>
+    <h1 id="title">Dashboard</h1><input id="name" maxlength="64" hidden>
+    <label id="refresh" class="refresh" hidden><span data-text="period"></span><select id="period"><option value="50">50 ms</option><option value="100">100 ms</option><option value="250">250 ms</option><option value="500">500 ms</option><option value="1000">1 s</option></select></label>
+    <label id="device-storage" class="storage-option" hidden><input id="store-on-device" type="checkbox"><span data-text="storeOnDevice"></span></label>
+    <div class="actions"><button id="edit" data-text="edit"></button><button id="run"><img class="dashboard-action-icon" src="../media/new_menu/dashboard_run.png" width="130" height="84" alt="" aria-hidden="true"><span data-text="run"></span></button><button id="stop"><img class="dashboard-action-icon" src="../media/new_menu/dashboard_stop.png" width="84" height="84" alt="" aria-hidden="true"><span data-text="stop"></span></button><button id="connect" class="primary" data-text="connect"></button><button id="export-dashboard" data-text="exportDashboard"></button><button id="import-dashboard" data-text="importDashboard"></button><button id="manage-signals" data-text="signals" hidden></button><button id="cancel" data-text="cancel" hidden></button><button id="save" class="primary" data-text="save" hidden></button></div>
+  </header>
+  <input id="dashboard-file" type="file" accept=".espdash.json,.json,application/json" hidden>
+  <div class="workspace">
+    <aside id="palette" class="palette" hidden><h2 data-text="elements"></h2><div id="palette-list"></div><p class="palette-hint" data-text="paletteHint"></p></aside>
+    <aside id="inspector" class="inspector" hidden><h2 data-text="properties"></h2><div id="properties"></div></aside>
+    <section class="stage" id="stage"><div id="grid" class="grid-stack"></div><div id="empty" class="empty"><strong data-text="empty"></strong><span data-text="emptyCanvas"></span></div></section>
+  </div>
+  <footer><span id="status" role="status" aria-live="polite"></span><span class="update-status"><span id="sample-dot" aria-hidden="true"></span><time id="last-update"></time></span><span id="summary"></span></footer>
+</main>
+<dialog id="signal-manager" class="signal-dialog" aria-labelledby="signal-title" aria-describedby="signal-manager-hint">
+  <header class="signal-title"><h2 id="signal-title" data-text="signals"></h2><button id="add-signal" data-text="addSignal"></button></header>
+  <p id="signal-manager-hint" data-text="signalManagerHint"></p>
+  <div class="signal-workspace"><nav id="signal-list"></nav><section id="signal-properties" class="inspector"></section></div>
+  <p id="signal-error" role="alert" hidden></p>
+  <footer><button id="signals-cancel" data-text="cancel"></button><button id="signals-apply" class="primary" data-text="applySignals"></button></footer>
+</dialog>
+<script src="dashboard_vendor/gridstack-all.js"></script>
+<script type="module" src="dashboard_panel.js"></script>
+</html>

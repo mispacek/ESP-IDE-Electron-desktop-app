@@ -411,6 +411,10 @@ Blockly.Msg["MPY_PINOUT_ESP32C3_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_PINOUT_ESP32C3_HELPURL"] = "https://docs.micropython.org/en/latest/esp32/quickref.html#pins-and-gpio";
 Blockly.Msg["MPY_PINOUT_ESP32S3_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_PINOUT_ESP32S3_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html";
+Blockly.Msg["MPY_PINOUT_ESPBIT_LABEL_PIN"] = "pin";
+Blockly.Msg["MPY_PINOUT_ESPBIT_TOOLTIP"] = "Vybere pin ESPBIT a vygeneruje jeho číslo GPIO.";
+Blockly.Msg["MPY_ESPBIT_BUTTON_A"] = "tlačítko A";
+Blockly.Msg["MPY_ESPBIT_BUTTON_B"] = "tlačítko B";
 Blockly.Msg["MPY_PINOUT_ESP32S3_ROBOTIC_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_PINOUT_ESP32S3_ROBOTIC_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html";
 Blockly.Msg["MPY_PINOUT_RP2040_LABEL_PIN"] = "pin";
@@ -423,6 +427,8 @@ Blockly.Msg["MPY_ADC_ESP32C3_PINOUT_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_ADC_ESP32C3_PINOUT_HELPURL"] = "https://docs.micropython.org/en/latest/esp8266/quickref.html#pins-and-gpio";
 Blockly.Msg["MPY_ADC_ESP32S3_PINOUT_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_ADC_ESP32S3_PINOUT_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc_oneshot.html";
+Blockly.Msg["MPY_ADC_ESPBIT_PINOUT_LABEL_PIN"] = "analogový pin";
+Blockly.Msg["MPY_ADC_ESPBIT_PINOUT_TOOLTIP"] = "Vybere analogový pin ESPBIT a vygeneruje jeho číslo GPIO.";
 Blockly.Msg["MPY_ADC_ESP32S3_ROBOTIC_PINOUT_LABEL_PIN"] = "pin";
 Blockly.Msg["MPY_ADC_ESP32S3_ROBOTIC_HELPURL"] = "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc_oneshot.html";
 Blockly.Msg["MPY_ADC_RP2040_PINOUT_LABEL_PIN"] = "pin";
@@ -518,7 +524,7 @@ Blockly.Msg["MPY_ESP32S3_ADC_LABEL_PIN"] = "Pin";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_1V"] = "0 - 1V";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_1_34V"] = "0 - 1.34V";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_2V"] = "0 - 2V";
-Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_3_6V"] = "0 - 3.6V";
+Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_3_6V"] = "0 - 3.1V";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_100"] = "0 - 100";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_511"] = "0 - 511";
 Blockly.Msg["MPY_ESP32S3_ADC_OPTION_0_1023"] = "0 - 1023";
@@ -1920,3 +1926,13 @@ Blockly.Msg["MPY_DISPLAY_DESIGNER_COLOR"] = "Barva";
 Blockly.Msg["MPY_DISPLAY_DESIGNER_COLOR_WHITE"] = "Bílá";
 Blockly.Msg["MPY_DISPLAY_DESIGNER_COLOR_BLACK"] = "Černá";
 Blockly.Msg["MPY_DISPLAY_DESIGNER_SHOW_DISPLAY"] = "Překreslit displej";
+
+
+Blockly.Msg["MPY_DASHBOARD_OPEN"] = "Otevřít dashboard";
+Blockly.Msg["MPY_DASHBOARD_PERIOD"] = "obnova";
+Blockly.Msg["MPY_DASHBOARD_TOOLTIP"] = "Vložte do smyčky. Tlačítkem nastavíte proměnné programu.";
+Blockly.Msg["MPY_DASHBOARD_UNAVAILABLE"] = "Dashboard není dostupný.";
+
+Blockly.Msg["MPY_DASHBOARD_BIND_VARIABLE"] = "Zapojte hodnotu do každého vstupu Dashboardu.";
+
+Blockly.Msg["MPY_DASHBOARD_WRITE_VARIABLE"] = "Zapisovatelný datový bod vyžaduje blok proměnné. U výrazu zvolte přístup Zobrazovat.";

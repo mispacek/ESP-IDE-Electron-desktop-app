@@ -425,7 +425,7 @@
     <category name="Vstupy"  colour="#00979d" data-i18n-name="toolbox.categories.inputs">
         <block type="gpio_get">
             <value name="pin">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
@@ -433,7 +433,7 @@
         
         <block type="gpio_init_get">
             <value name="pin">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
@@ -441,7 +441,7 @@
         
         <block type="esp32S3_adc">
           <value name="pin">
-            <shadow type="adc_ESP32S3_pinout">
+            <shadow type="adc_ESPBIT_pinout">
               <field name="PIN">1</field>
             </shadow>
           </value>
@@ -449,7 +449,7 @@
 		
 		<block type="esp32_adc_volt">
           <value name="pin">
-            <shadow type="adc_ESP32S3_pinout">
+            <shadow type="adc_ESPBIT_pinout">
               <field name="PIN">1</field>
             </shadow>
           </value>
@@ -462,7 +462,7 @@
         
         <block type="gpio_interrupt">
           <value name="pin">
-            <shadow type="pinout_ESP32S3">
+            <shadow type="pinout_ESPBIT">
               <field name="PIN">1</field>
             </shadow>
           </value>
@@ -471,13 +471,14 @@
         
         <block type="gpio_interrupt_off">
           <value name="pin">
-            <shadow type="pinout_ESP32S3">
+            <shadow type="pinout_ESPBIT">
               <field name="PIN">1</field>
             </shadow>
           </value>
         </block>
         
-        <block type="pinout_ESP32S3"></block>
+        <block type="pinout_ESPBIT"></block>
+        <block type="adc_ESPBIT_pinout"></block>
         
         
         
@@ -486,13 +487,13 @@
         
         <block type="init_pcf8574">
             <value name="pin_SDA">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">1</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">48</field>
                 </shadow>
             </value>
             <value name="pin_SCL">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">2</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">35</field>
                 </shadow>
             </value>
         </block>
@@ -516,7 +517,7 @@
     <category name="Výstupy"  colour="#00979d" data-i18n-name="toolbox.categories.outputs">
         <block type="gpio_set">
             <value name="pin">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
@@ -530,7 +531,7 @@
 		<block type="pwm">
 			<field name="ID">1</field>
 			<value name="pin">
-				<shadow type="pinout_ESP32S3">
+				<shadow type="pinout_ESPBIT">
 					<field name="PIN">1</field>
 				</shadow>
 			</value>
@@ -564,7 +565,7 @@
         
         <block type="pwm.deinit"></block>
         
-        <block type="pinout_ESP32S3"></block>
+        <block type="pinout_ESPBIT"></block>
         
         
         
@@ -573,13 +574,13 @@
         
         <block type="init_pcf8574">
             <value name="pin_SDA">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">1</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">48</field>
                 </shadow>
             </value>
             <value name="pin_SCL">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">2</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">35</field>
                 </shadow>
             </value>
         </block>
@@ -665,6 +666,7 @@
       <category name="Program"  colour="#00979d" data-i18n-name="toolbox.categories.program">
         <block type="program_start"></block>
         <block type="program_loop"></block>
+        <block type="espide_dashboard"></block>
         <!--
         <block type="get_ssid"></block> 
         <block type="get_ip"></block> 
@@ -1288,7 +1290,7 @@
           <label text="Teploměr/vlhkoměr s DHT11, DHT22, AM2302" data-i18n-text="toolbox.labels.dht"></label>
           <block type="dht_init" disabled="false">
             <value name="pin">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
@@ -1302,12 +1304,12 @@
           <label text="Ultrazvukový dálkoměr HC-SR04" data-i18n-text="toolbox.labels.hcSr04"></label>
           <block type="hcsr_init" disabled="false">
             <value name="echo">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
             <value name="trigger">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">2</field>
                 </shadow>
             </value>
@@ -1319,18 +1321,18 @@
           <label text="Joystick" data-i18n-text="toolbox.labels.joystick"></label>
           <block type="joystick_init" disabled="false">
             <value name="vrx">
-                <shadow type="adc_ESP32S3_pinout">
+                <shadow type="adc_ESPBIT_pinout">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
             <value name="vry">
-                <shadow type="adc_ESP32S3_pinout">
+                <shadow type="adc_ESPBIT_pinout">
                     <field name="PIN">2</field>
                 </shadow>
             </value>
             <value name="sw">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">3</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">4</field>
                 </shadow>
             </value>
           </block>
@@ -1349,12 +1351,12 @@
           <label text="Rotační enkodér" data-i18n-text="toolbox.labels.rotaryEncoder"></label>
           <block type="encoder_init" disabled="false">
             <value name="A">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
             <value name="B">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">2</field>
                 </shadow>
             </value>
@@ -1393,13 +1395,13 @@
                 </shadow>
             </value>
             <value name="scl">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">1</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">35</field>
                 </shadow>
             </value>
             <value name="sda">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">2</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">48</field>
                 </shadow>
             </value>
           </block>
@@ -1412,13 +1414,13 @@
           <label text="Gyro MPU6050" data-i18n-text="toolbox.labels.mpu6050"></label>
           <block type="mpu6050_init" disabled="false">
             <value name="SCL">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">1</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">35</field>
                 </shadow>
             </value>
             <value name="SDA">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">2</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">48</field>
                 </shadow>
             </value>
           </block>
@@ -1436,13 +1438,13 @@
           
           <block type="vl53l0x_init" disabled="false">
             <value name="SDA">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">1</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">48</field>
                 </shadow>
             </value>
             <value name="SCL">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">2</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">35</field>
                 </shadow>
             </value>
         </block>
@@ -1461,7 +1463,7 @@
           <label text="Modelářské servo" data-i18n-text="toolbox.labels.servo"></label>
           <block type="servo_init" disabled="false">
             <value name="pin">
-                <shadow type="pinout_ESP32S3">
+                <shadow type="pinout_ESPBIT">
                     <field name="PIN">1</field>
                 </shadow>
             </value>
@@ -1495,13 +1497,26 @@
           
           <block type="dc_motor_init" disabled="false">
             <value name="pin1">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">1</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">37</field>
                 </shadow>
             </value>
             <value name="pin2">
-                <shadow type="pinout_ESP32S3">
-                    <field name="PIN">2</field>
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">38</field>
+                </shadow>
+            </value>
+          </block>
+          <block type="dc_motor_init" disabled="false">
+            <field name="motor_name">2</field>
+            <value name="pin1">
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">39</field>
+                </shadow>
+            </value>
+            <value name="pin2">
+                <shadow type="pinout_ESPBIT">
+                    <field name="PIN">40</field>
                 </shadow>
             </value>
           </block>
@@ -1523,7 +1538,7 @@
 
       <block type="neopixel_init">
        <value name="pin">
-          <shadow type="pinout_ESP32S3">
+          <shadow type="pinout_ESPBIT">
             <field name="PIN">42</field>
           </shadow>
        </value>
@@ -1761,12 +1776,12 @@
         <field name="parity">None</field>
         <field name="stop_bit">1</field>
         <value name="rx_pin">
-            <shadow type="pinout_ESP32S3">
+            <shadow type="pinout_ESPBIT">
                 <field name="PIN">1</field>
             </shadow>
         </value>
         <value name="tx_pin">
-            <shadow type="pinout_ESP32S3">
+            <shadow type="pinout_ESPBIT">
                 <field name="PIN">2</field>
             </shadow>
         </value>

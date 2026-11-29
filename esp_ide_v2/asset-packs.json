@@ -3,7 +3,7 @@
   "packs": [
     {
       "path": "media.pak",
-      "sha256": "71b294f1dbd09cc515290c5157213a4f2d1be8670edbdf2829f72acd4a9a0785",
+      "sha256": "ffb0b3c7ea428048f26be3f80f40e697945efe42ac5790f8c0c3e3f96e2e8951",
       "files": [
         {
           "path": "media/1x1.gif",
@@ -318,338 +318,368 @@
           "type": "image/png"
         },
         {
-          "path": "media/new_menu/item_about.png",
+          "path": "media/new_menu/dashboard_run.png",
           "offset": 430737,
+          "length": 7894,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/dashboard_stop.png",
+          "offset": 438631,
+          "length": 7524,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/debugging.png",
+          "offset": 446155,
+          "length": 8173,
+          "type": "image/png"
+        },
+        {
+          "path": "media/new_menu/item_about.png",
+          "offset": 454328,
           "length": 3941,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_auto_start_blocks.png",
-          "offset": 434678,
+          "offset": 458269,
           "length": 5610,
           "type": "image/png"
         },
         {
+          "path": "media/new_menu/item_auto_start_blocks_en.png",
+          "offset": 463879,
+          "length": 3420,
+          "type": "image/png"
+        },
+        {
           "path": "media/new_menu/item_autostart.png",
-          "offset": 440288,
+          "offset": 467299,
           "length": 1556,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_ble_settings.png",
-          "offset": 441844,
+          "offset": 468855,
           "length": 9132,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_blocks_display.png",
-          "offset": 450976,
+          "offset": 477987,
           "length": 2955,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_bluetooth.png",
-          "offset": 453931,
+          "offset": 480942,
           "length": 7192,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_bluetooth_connected.png",
-          "offset": 461123,
+          "offset": 488134,
           "length": 7308,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_bluetooth_disconnected.png",
-          "offset": 468431,
+          "offset": 495442,
           "length": 7192,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_bluetooth_error.png",
-          "offset": 475623,
+          "offset": 502634,
           "length": 7280,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_changelog.png",
-          "offset": 482903,
+          "offset": 509914,
           "length": 4821,
           "type": "image/png"
         },
         {
+          "path": "media/new_menu/item_dashboard.png",
+          "offset": 514735,
+          "length": 5509,
+          "type": "image/png"
+        },
+        {
           "path": "media/new_menu/item_device_info.png",
-          "offset": 487724,
+          "offset": 520244,
           "length": 3914,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_examples.png",
-          "offset": 491638,
+          "offset": 524158,
           "length": 6935,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_extensions.png",
-          "offset": 498573,
+          "offset": 531093,
           "length": 5203,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_filemanager.png",
-          "offset": 503776,
+          "offset": 536296,
           "length": 1524,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_firmware.png",
-          "offset": 505300,
+          "offset": 537820,
           "length": 4295,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_joystick.png",
-          "offset": 509595,
+          "offset": 542115,
           "length": 9062,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_language.png",
-          "offset": 518657,
+          "offset": 551177,
           "length": 5330,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_load_shared.png",
-          "offset": 523987,
+          "offset": 556507,
           "length": 5854,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_menu_type.png",
-          "offset": 529841,
+          "offset": 562361,
           "length": 1931,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_open_esp.png",
-          "offset": 531772,
+          "offset": 564292,
           "length": 3373,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_open_pc.png",
-          "offset": 535145,
+          "offset": 567665,
           "length": 3742,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_processor.png",
-          "offset": 538887,
+          "offset": 571407,
           "length": 1399,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_reset.png",
-          "offset": 540286,
+          "offset": 572806,
           "length": 3655,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_save_esp.png",
-          "offset": 543941,
+          "offset": 576461,
           "length": 3150,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_save_pc.png",
-          "offset": 547091,
+          "offset": 579611,
           "length": 3468,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_screenshot.png",
-          "offset": 550559,
+          "offset": 583079,
           "length": 5296,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_share.png",
-          "offset": 555855,
+          "offset": 588375,
           "length": 5902,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_show_code.png",
-          "offset": 561757,
+          "offset": 594277,
           "length": 3257,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_theme.png",
-          "offset": 565014,
+          "offset": 597534,
           "length": 9958,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_toolbox_icons.png",
-          "offset": 574972,
+          "offset": 607492,
           "length": 2452,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_usb.png",
-          "offset": 577424,
+          "offset": 609944,
           "length": 6975,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_usb_connected.png",
-          "offset": 584399,
+          "offset": 616919,
           "length": 6917,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_usb_disconnected.png",
-          "offset": 591316,
+          "offset": 623836,
           "length": 5595,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_usb_error.png",
-          "offset": 596911,
+          "offset": 629431,
           "length": 6975,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_version.png",
-          "offset": 603886,
+          "offset": 636406,
           "length": 1133,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_webrepl_connected.png",
-          "offset": 605019,
+          "offset": 637539,
           "length": 5085,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_webrepl_disconnected.png",
-          "offset": 610104,
+          "offset": 642624,
           "length": 2926,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/item_welcome.png",
-          "offset": 613030,
+          "offset": 645550,
           "length": 10084,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/menu_device.png",
-          "offset": 623114,
+          "offset": 655634,
           "length": 1399,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/menu_info.png",
-          "offset": 624513,
+          "offset": 657033,
           "length": 3914,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/menu_project.png",
-          "offset": 628427,
+          "offset": 660947,
           "length": 2895,
           "type": "image/png"
         },
         {
           "path": "media/new_menu/menu_settings.png",
-          "offset": 631322,
+          "offset": 663842,
           "length": 7480,
           "type": "image/png"
         },
         {
           "path": "media/quote0.png",
-          "offset": 638802,
+          "offset": 671322,
           "length": 771,
           "type": "image/png"
         },
         {
           "path": "media/quote1.png",
-          "offset": 639573,
+          "offset": 672093,
           "length": 738,
           "type": "image/png"
         },
         {
           "path": "media/sprites.png",
-          "offset": 640311,
+          "offset": 672831,
           "length": 2595,
           "type": "image/png"
         },
         {
           "path": "media/topbar_blk.png",
-          "offset": 642906,
+          "offset": 675426,
           "length": 60174,
           "type": "image/png"
         },
         {
           "path": "media/usb_img0.gif",
-          "offset": 703080,
+          "offset": 735600,
           "length": 39721,
           "type": "image/gif"
         },
         {
           "path": "media/usb_img0.png",
-          "offset": 742801,
+          "offset": 775321,
           "length": 7512,
           "type": "image/png"
         },
         {
           "path": "media/usb_img1.png",
-          "offset": 750313,
+          "offset": 782833,
           "length": 6826,
           "type": "image/png"
         },
         {
           "path": "media/usb_img2.png",
-          "offset": 757139,
+          "offset": 789659,
           "length": 10061,
           "type": "image/png"
         },
         {
           "path": "media/usb_img3.png",
-          "offset": 767200,
+          "offset": 799720,
           "length": 11366,
           "type": "image/png"
         },
         {
           "path": "media/usb_img4.png",
-          "offset": 778566,
+          "offset": 811086,
           "length": 11645,
           "type": "image/png"
         },
         {
           "path": "media/usb_img5.png",
-          "offset": 790211,
+          "offset": 822731,
           "length": 10189,
           "type": "image/png"
         },
         {
           "path": "media/welcome/advanced.png",
-          "offset": 800400,
+          "offset": 832920,
           "length": 92046,
           "type": "image/png"
         },
         {
           "path": "media/welcome/basic.png",
-          "offset": 892446,
+          "offset": 924966,
           "length": 31348,
           "type": "image/png"
         },
         {
           "path": "media/welcome/empty.png",
-          "offset": 923794,
+          "offset": 956314,
           "length": 110071,
           "type": "image/png"
         }

@@ -1,0 +1,44 @@
+ESP32-C3 / COM15 / native USB Serial-JTAG / MicroPython 1.29.0 / 160 MHz
+Run via usb_demo_host.py; both codec and runtime loaded into RAM only.
+Nominal application loop 5000 us; client requests every 100 ms; 15 points.
+Synthetic changing values, no pins and no actual PID controller.
+
+Captured host/device output:
+PORT COM15 PERIOD_MS 100 SNAPSHOTS 91 HOST_WRITES 2
+FLOAT_WRITE_OBSERVED True PROGRAM_ACTION_RESET_OBSERVED True
+DASHBOARD_USB_DEMO_END
+loops 1714 writes 2 actions 1 missed 94
+service_avg_us 1183.2282 service_max_us 27413 busy_max_us 27506
+ram_before 85744 ram_after_gc 85344
+DASHBOARD_RAM_CLEANED
+FRIENDLY_REPL_RESTORED PORT_CLOSED
+
+Outcome: bidirectional application data and one-shot action worked.
+Timing acceptance FAILED: 94 missed loop deadlines. Reference codec is not
+ready for the required 5ms application. No universal nonblocking claim.
+
+One short preparation profile, same C3, values matching the demo:
+snapshot_us 15000
+crc_us 1365
+float_encode_us 1030
+unframe_us 3619
+transaction_us 17594
+poll_32_us 778
+These are individual instrumented samples, not distribution statistics.
+Ten decimal float conversions dominate normal snapshot preparation; this
+must be addressed without splitting a snapshot across application passes.
+PolledStdio also requires full-buffer qualification; POLLOUT alone cannot
+guarantee that stdout.write never waits on every firmware/transport.
+
+Live browser page was loaded and controls inspected. After port selection,
+the live page showed 1133 received snapshots at 100 ms, a moving chart,
+confirmed Kd=0.5 and setpoint=0.78, and one completed action. Screenshot:
+usb-dashboard-live.png. The browser-to-board path is therefore observed,
+in addition to the Python-host physical run above. The page remains open
+and connected for the user; its Disconnect button restores REPL and frees
+the port. BLE/WebREPL and other boards remain unverified.
+
+Source SHA256 for the Python-host physical run:
+protocol.py D9254161F6E923954C6ABEA283B9ADC7FBA97D4321BB36A2EB9D8122E18BF0E2
+runtime_prototype.py 292EC61217F19953F64D13307E9BFE8DA58B2EBB617447D9F035149C2F057142
+usb_demo_host.py B84196A46E12961CF8D514BEBDA3FD4831338E6F85BB4FEB47BDE286C47453A1

@@ -70,8 +70,12 @@ const ASSET_PACK_FALLBACK_PATHS = {
     "media/new_menu/btn_run.png",
     "media/new_menu/btn_stop.png",
     "media/new_menu/btn_undo.png",
+    "media/new_menu/dashboard_run.png",
+    "media/new_menu/dashboard_stop.png",
+    "media/new_menu/debugging.png",
     "media/new_menu/item_about.png",
     "media/new_menu/item_auto_start_blocks.png",
+    "media/new_menu/item_auto_start_blocks_en.png",
     "media/new_menu/item_autostart.png",
     "media/new_menu/item_ble_settings.png",
     "media/new_menu/item_blocks_display.png",
@@ -80,6 +84,7 @@ const ASSET_PACK_FALLBACK_PATHS = {
     "media/new_menu/item_bluetooth_disconnected.png",
     "media/new_menu/item_bluetooth_error.png",
     "media/new_menu/item_changelog.png",
+    "media/new_menu/item_dashboard.png",
     "media/new_menu/item_device_info.png",
     "media/new_menu/item_examples.png",
     "media/new_menu/item_extensions.png",
@@ -214,6 +219,7 @@ const PRECACHE_PATHS = [
   'changelog_en.txt',
   'css/filemanager.css',
   'css/new_menu.css',
+  'css/blockly_debug.css',
   'css/sweetalert2.min.css',
   'css/xterm.css',
   'js/display_designer/display_designer.css',
@@ -258,11 +264,28 @@ const PRECACHE_PATHS = [
   'js/filemanager.js',
   'js/mode-python.js',
   'js/new_menu.js',
+  'js/blockly_debug.js',
+  'js/blockly_debug_panel.js',
+  'js/blockly_debug_runtime.js',
+  'js/blockly_breakpoints.js',
   'js/pako.min.js',
   'js/python_compressed.js',
   'js/repl_web_bluetooth_serial.js',
   'js/repl_web_usb_serial.js',
   'js/repl_web_websocket.js',
+  'js/dashboard_repl.js',
+  'css/ui_theme_tokens.css',
+  'js/dashboard_model.js',
+  'js/dashboard_host.js',
+  'js/dashboard_panel.html',
+  'js/dashboard_controls.js',
+  'js/dashboard_history.js',
+  'js/dashboard_panel.css',
+  'js/dashboard_vendor/gridstack-all.js',
+  'js/dashboard_vendor/gridstack.min.css',
+  'js/dashboard_panel.js',
+  'js/dashboard_session.js',
+  'js/dashboard_protocol.js',
   'js/snippets/python.js',
   'js/snippets/text.js',
   'js/split.min.js',
@@ -313,8 +336,12 @@ function canCacheResponse(res) {
 // zustavaji pod URL, kterou pouziva jejich runtime pozadavek. Fallback
 // ignoreSearch nize pokryva i stary filemanager.html a dynamicke loadery.
 const VERSIONED_PRECACHE_PATHS = new Set([
+  'js/dashboard_model.js',
+  'js/dashboard_host.js',
+  'js/dashboard_panel.html',
   'css/filemanager.css',
   'css/new_menu.css',
+  'css/blockly_debug.css',
   'css/sweetalert2.min.css',
   'css/xterm.css',
   'js/display_designer/display_designer.css',
@@ -348,11 +375,16 @@ const VERSIONED_PRECACHE_PATHS = new Set([
   'js/filemanager.js',
   'js/html2canvas.min.js',
   'js/new_menu.js',
+  'js/blockly_debug.js',
+  'js/blockly_debug_panel.js',
+  'js/blockly_debug_runtime.js',
+  'js/blockly_breakpoints.js',
   'js/pako.min.js',
   'js/python_compressed.js',
   'js/repl_web_bluetooth_serial.js',
   'js/repl_web_usb_serial.js',
   'js/repl_web_websocket.js',
+  'js/dashboard_repl.js',
   'js/split.min.js',
   'js/sweetalert2.all.min.js',
   'js/xterm.js',
@@ -767,15 +799,19 @@ self.addEventListener('fetch', (e) => {
 
     // 1) Navigace → network-first s fallbackem na index.html
     if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+      // The dashboard iframe is its own document, never an offline IDE shell.
+      const documentKey = ['dashboard.html', 'tools/dashboard/usb-demo.html', 'js/dashboard_panel.html']
+        .some(path => url.pathname === new URL(path, BASE).pathname)
+        ? req : new URL('index.html', BASE).href;
       try {
         const preload = await e.preloadResponse;
         const res = preload || await fetch(req);
         if (canCacheResponse(res)) {
-          cache.put(new URL('index.html', BASE).href, res.clone());
+          cache.put(documentKey, res.clone());
         }
         return res;
       } catch {
-        return (await cache.match(new URL('index.html', BASE).href)) || Response.error();
+        return (await cache.match(documentKey, { ignoreSearch: true })) || Response.error();
       }
     }
 

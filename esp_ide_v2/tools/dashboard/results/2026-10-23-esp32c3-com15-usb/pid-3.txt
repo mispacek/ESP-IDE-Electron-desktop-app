@@ -1,0 +1,23 @@
+DASHBOARD_BASELINE_START link=usb workload=pid
+DASHBOARD_BASELINE_RESULT v=1
+link=usb workload=pid
+implementation=(name='micropython', version=(1, 29, 0, ''), _machine='ESP32C3 module with ESP32-C3', _mpy=12038, _build='ESP32_GENERIC_C3', _thread='GIL')
+uname=(sysname='esp32', nodename='esp32', release='1.29.0', version='4de8506787 on 2026-10-21', machine='ESP32C3 module with ESP32-C3')
+cpu_hz=160000000
+requested=6000
+completed=6000
+period_us=5000
+elapsed_us=29995552
+interrupted=False
+deadline_misses=0
+skipped_slots=0
+ram_before=106848
+ram_after=81056
+ram_after_gc=106848
+histogram_upper_limits_us=(10, 25, 50, 100, 200, 500, 1000, 2000, 5000, 5100, 5500, 7500, 10000, 20000, 50000)
+interval_us n=5999 min=4832 mean=5000.00 max=5157 p50_upper=5000 p99_upper=5100
+lateness_us n=6000 min=1 mean=3.37 max=171 p50_upper=10 p99_upper=25
+work_us n=6000 min=65 mean=79.38 max=2210 p50_upper=100 p99_upper=500
+service_us n=6000 min=0 mean=0.00 max=0 p50_upper=10 p99_upper=10
+busy_us n=6000 min=430 mean=458.72 max=2735 p50_upper=500 p99_upper=1000
+DASHBOARD_BASELINE_END

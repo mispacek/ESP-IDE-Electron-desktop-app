@@ -20,11 +20,13 @@ const [
     pruneEmscriptenFilesystem,
   },
   { I2cRegistry },
+  { DashboardChannel },
 ] = await Promise.all([
   import(moduleUrl('./vendor/micropython.mjs')),
   import(moduleUrl('./runtime/fs-loader.js')),
   import(moduleUrl('./runtime/fs-overlay.js')),
   import(moduleUrl('./core/i2c.js')),
+  import(moduleUrl('./core/dashboard-channel.js')),
 ]);
 
 const MAX_GPIO = 64;
@@ -33,7 +35,8 @@ const DIGITAL_BASE = 1;
 const ADC_BASE = DIGITAL_BASE + MAX_GPIO;
 const DHT_TEMPERATURE_BASE = ADC_BASE + MAX_GPIO;
 const DHT_HUMIDITY_BASE = DHT_TEMPERATURE_BASE + MAX_GPIO;
-const SIGNAL_SLOTS = DHT_HUMIDITY_BASE + MAX_GPIO;
+const DEBUG_COMMAND_SLOT = DHT_HUMIDITY_BASE + MAX_GPIO;
+const SIGNAL_SLOTS = DEBUG_COMMAND_SLOT + 1;
 const HTTP_CONTROL_SLOTS = 4;
 const HTTP_CONTROL_BYTES = Int32Array.BYTES_PER_ELEMENT * HTTP_CONTROL_SLOTS;
 
@@ -47,6 +50,7 @@ const UREQUESTS_URL = moduleUrl('./runtime/urequests.py');
 
 let mp = null;
 let signals = null;
+let dashboardChannel = null;
 let httpControl = null;
 let httpData = null;
 let httpRequestSequence = 0;
@@ -87,8 +91,8 @@ const OUTPUT_INTERVAL_MS = 50;
 const MAX_PENDING_OUTPUT_CHARS = 32768;
 const HARDWARE_EVENT_INTERVAL_MS = 16;
 const FILESYSTEM_PUBLISH_INTERVAL_MS = 500;
-const PROTOCOL_VERSION = 1;
-const RUNTIME_VERSION = '1.28.0-6';
+const PROTOCOL_VERSION = 3;
+const RUNTIME_VERSION = '1.29.0-6';
 const CAPABILITIES = Object.freeze({
   gpio: true,
   gpio_pull: true,
@@ -480,7 +484,13 @@ function createHardwareBridge() {
       }
       return [Atomics.load(httpControl, 2), payload];
     },
+    random_hex(size) {
+      const bytes = crypto.getRandomValues(new Uint8Array(size));
+      return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    },
+    dashboard_read_byte() { return dashboardChannel?.readByte() ?? null; },
     poll_interrupt: interruptPoll,
+    debug_command() { return sharedSignals ? Atomics.exchange(signals, DEBUG_COMMAND_SLOT, 0) : 0; },
     i2c_init(id, scl, sda) {
       return i2cRegistry.initialise(id, scl, sda);
     },
@@ -592,6 +602,7 @@ async function initialise(message) {
   const distributionCacheMode = message.refreshDistribution ? 'reload' : 'force-cache';
   filesystemBaseVersion = String(message.cacheVersion || MODULE_VERSION || 'standalone');
   signals = new Int32Array(message.signals);
+  dashboardChannel = message.dashboardBuffer ? new DashboardChannel(message.dashboardBuffer) : null;
   const hasSharedHttpBuffer = typeof SharedArrayBuffer !== 'undefined'
     && message.httpBuffer instanceof SharedArrayBuffer;
   httpControl = hasSharedHttpBuffer
@@ -644,6 +655,8 @@ async function initialise(message) {
   await writeModuleFromUrl(DHT_URL, '/lib/dht.py', distributionCacheMode);
   await writeModuleFromUrl(UREQUESTS_URL, '/lib/urequests.py', distributionCacheMode);
 
+  await writeModuleFromUrl(moduleUrl('./runtime/dashboard-transport.py'), '/lib/_simulator_dashboard_transport.py', distributionCacheMode);
+
   mp.runPython(`
 import sys
 if '/lib' not in sys.path:
@@ -679,6 +692,8 @@ import _simulator_wasm_compat
     post('persistence-error', { text: error?.message || String(error) });
   }
 
+  mp.runPython('import _simulator_dashboard_transport');
+
   for (const startupFile of ['/boot.py', '/main.py']) {
     post('startup', { file: startupFile });
     mp.runPython(textDecoder.decode(mp.FS.readFile(startupFile)), { filename: startupFile });
@@ -701,6 +716,8 @@ import _simulator_wasm_compat
     files: files.files,
     bytes: files.bytes,
     signalSlots: SIGNAL_SLOTS,
+    debugPause: sharedSignals,
+    dashboard: !!dashboardChannel,
   });
   vmState = 'READY';
 }

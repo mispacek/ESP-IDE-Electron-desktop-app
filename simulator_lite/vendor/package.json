@@ -1,6 +1,6 @@
 {
   "name": "@micropython/micropython-webassembly-pyscript",
-  "version": "1.28.0-6",
+  "version": "1.29.0-6",
   "description": "MicroPython WebAssembly port, PyScript variant",
   "main": "micropython.mjs",
   "scripts": {

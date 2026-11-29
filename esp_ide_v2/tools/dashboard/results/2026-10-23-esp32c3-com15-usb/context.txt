@@ -1,0 +1,17 @@
+captured_utc=2026-10-23T10:58:51.235090+00:00
+port=COM15
+baudrate=115200
+usb_vid_pid=303A:1001
+usb_serial=AC:A7:04:AF:C3:60
+execution=direct USB raw REPL, RAM-only isolated namespace
+dtr=False
+rts=False
+firmware_origin=not independently verified
+other_USB_connections=not independently verified
+source_sha256=c853dd99cbc43f34d4f9a4bf1e011ce400fe758eaaef39e2141b342ee05afc5e
+IMPLEMENTATION (name='micropython', version=(1, 29, 0, ''), _machine='ESP32C3 module with ESP32-C3', _mpy=12038, _build='ESP32_GENERIC_C3', _thread='GIL')
+UNAME (sysname='esp32', nodename='esp32', release='1.29.0', version='4de8506787 on 2026-10-21', machine='ESP32C3 module with ESP32-C3')
+CPU_HZ 160000000
+BLE_ACTIVE True
+WIFI_STA_ACTIVE False
+WIFI_AP_ACTIVE False

@@ -177,6 +177,7 @@ class MicroPythonBLE {
   _ui(s) { try { this.onUiState(s); } catch(_) {} }
 
   _onGattDisconnect = () => {
+    window.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     // if the link drops unexpectedly -> ERROR; if we initiated it -> DISCONNECTED
     const expected = this._expectingDisconnect;
     const state = expected ? STATE.DISCONNECTED : STATE.ERROR;
@@ -185,7 +186,7 @@ class MicroPythonBLE {
     if (expected) this._disconnectedByEvent = true;
 
     // keep alias and UI consistent
-    if (activeLink === 'ble') {
+    if (typeof activeLink !== 'undefined' && activeLink === 'ble') {
       activeLink = (typeof isUsbConnected === 'function' && isUsbConnected()) ? 'usb' : 'none';
     }
 
@@ -287,7 +288,7 @@ class MicroPythonBLE {
   
   
   
-  async connect() {
+  async connect(options = {}) {
     if (!navigator.bluetooth) throw new Error(replT("repl.ble.notSupported"));
     if (this._connecting) throw new Error(replT("repl.ble.connectInProgress"));
     this._connecting = true;
@@ -369,7 +370,7 @@ class MicroPythonBLE {
           console.debug('[BLE] JOY characteristic missing', e);
       }
 
-      await this._initFtCaps();
+      if (!options.passive) await this._initFtCaps();
       try {
         const props = this.tx?.properties || {};
         console.info(
@@ -382,6 +383,7 @@ class MicroPythonBLE {
       } catch (_) {}
       this.terminal.write('\x1b[32m' + replT("repl.ble.connected") + '\x1b[m');
       
+      if (!options.passive) {
       this.mute_terminal = true;
       await this.sendData("\r\x03"); // Ctrl-C
       await delay(100);
@@ -392,6 +394,7 @@ class MicroPythonBLE {
       this.mute_terminal = false;
       await this.sendData("\x02"); // Ctrl-B
       await delay(50);
+      }
 
       this._ui(STATE.CONNECTED);
       ok = true;
@@ -411,6 +414,7 @@ class MicroPythonBLE {
 
 
   async disconnect() {
+    window.ESPIDE_BLOCKLY_DEBUG?.disconnected(this);
     try {
       this._expectingDisconnect = true;
       this._disconnectedByEvent = false;
@@ -425,7 +429,7 @@ class MicroPythonBLE {
       if (!this._disconnectedByEvent) {
         this._finalizeCleanup();
         // keep alias and UI consistent
-        if (activeLink === 'ble') {
+        if (typeof activeLink !== 'undefined' && activeLink === 'ble') {
           activeLink = (typeof isUsbConnected === 'function' && isUsbConnected()) ? 'usb' : 'none';
         }
         this.terminal.writeln("**" + replT("repl.ble.disconnected") + "**");
@@ -506,7 +510,7 @@ class MicroPythonBLE {
     }
     // decode to text
     if (!this._decoder) this._decoder = new TextDecoder();
-    const s = this._decoder.decode(v);
+    const s = this._decoder.decode(v, {stream: true});
     // Driver diagnostics also remain visible outside a managed file upload.
 
     // Filter out BLE Config lines (can appear anywhere) without altering line endings.
@@ -554,7 +558,9 @@ class MicroPythonBLE {
     if (this.inRawMode) this.rawResponseBuffer += out;
     const tailMuteUntil = Number(this.__fm_tail_mute_until || 0);
     const tailMuted = tailMuteUntil > 0 && Date.now() < tailMuteUntil;
-    if (!this.mute_terminal && !tailMuted && out) this.terminal.write(out);
+    if (!this.mute_terminal && !tailMuted && out) {
+      this.terminal.write(window.ESPIDE_BLOCKLY_DEBUG?.filter(out, this) ?? out);
+    }
     
     if (this.fm_buf_enabled && out) {
       this.fm_in_buffer += out;

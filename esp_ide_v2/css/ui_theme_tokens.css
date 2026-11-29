@@ -1,0 +1,82 @@
+/* Shared ESP IDE and HMI theme tokens. */
+    :root {
+      --ui-font-family: Geneva, Arial, "Segoe UI", sans-serif;
+      --ui-bg: #f6f6f6;
+      --ui-bg-soft: #e6e6e6;
+      --ui-bg-panel: #f6f6f6;
+      --ui-bg-elevated: #ffffff;
+      --ui-bg-input: #fafafa;
+      --ui-border: #a8a8a8;
+      --ui-border-soft: #d0d7de;
+      --ui-text: #1f2328;
+      --ui-text-muted: #4b5563;
+      --ui-accent: #3f51b5;
+      --ui-accent-contrast: #ffffff;
+      --ui-hover: #e5e7eb;
+      --ui-shadow: rgba(0, 0, 0, 0.4);
+      --toolbox-bg: #f6f6f6;
+      --toolbox-flyout-bg: #f6f6f6;
+      --toolbox-text: #1f2328;
+      --toolbox-hover: #ebebeb;
+      --toolbox-selected: #d4d4d4;
+      --workspace-bg: #ffffff;
+      --workspace-stroke: #c6c6c6;
+      --button-bg: #f6f6f6;
+      --button-border: #a8a8a8;
+      --button-hover: #e5e5e5;
+      --button-text: #1f2328;
+      --tab-bg: #ffffff;
+      --tab-border: #a5a5a5;
+      --tab-active-outline: #b9b9b9;
+      --terminal-bg: #000000;
+      --terminal-border: #000000;
+      --dialog-bg: #ffffff;
+      --dialog-border: #666666;
+      --loading-bg: #f6f6f6;
+      --loading-ring: #3f51b5;
+      --loading-ring-track: rgba(63, 81, 181, 0.2);
+      --topbar-bg: #f6f6f6;
+      --theme-color: #f6f6f6;
+    }
+
+    html.theme-dark {
+      color-scheme: dark;
+      --ui-bg: #202124;
+      --ui-bg-soft: #38393b;
+      --ui-bg-panel: #202124;
+      --ui-bg-elevated: #292a2d;
+      --ui-bg-input: #38393b;
+      --ui-border: #4d4d4d;
+      --ui-border-soft: #46474d;
+      --ui-text: #e3e3e3;
+      --ui-text-muted: #9aa4af;
+      --ui-accent: #5f5f5f;
+      /* Active controls use the medium-gray accent; light text preserves
+         readable contrast throughout the dark application theme. */
+      --ui-accent-contrast: #ffffff;
+      --ui-hover: #46474d;
+      --ui-shadow: rgba(0, 0, 0, 0.6);
+      --toolbox-bg: #202124;
+      --toolbox-flyout-bg: #202124;
+      --toolbox-text: #e3e3e3;
+      --toolbox-hover: #38393b;
+      --toolbox-selected: #494a4d;
+      --workspace-bg: #181818;
+      --workspace-stroke: #323232;
+      --button-bg: #292a2d;
+      --button-border: #4c4d4f;
+      --button-hover: #38393b;
+      --button-text: #e3e3e3;
+      --tab-bg: #292a2d;
+      --tab-border: #323232;
+      --tab-active-outline: #46474d;
+      --terminal-bg: #000000;
+      --terminal-border: #202020;
+      --dialog-bg: #202124;
+      --dialog-border: #4d4d4d;
+      --loading-bg: #181818;
+      --loading-ring: #6ea8ff;
+      --loading-ring-track: rgba(110, 168, 255, 0.25);
+      --topbar-bg: #202124;
+      --theme-color: #181818;
+    }
